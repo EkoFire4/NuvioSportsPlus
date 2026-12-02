@@ -12,8 +12,8 @@ jobs:
     steps:
       - name: Verify public authentication configuration
         env:
-          URL: ${{ secrets.NUVIO_SUPABASE_URL }}
-          KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY }}
+          URL: ${{ secrets.NUVIO_SUPABASE_URL || vars.NUVIO_SUPABASE_URL }}
+          KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY || vars.NUVIO_SUPABASE_ANON_KEY }}
         shell: bash
         run: |
           set -euo pipefail
