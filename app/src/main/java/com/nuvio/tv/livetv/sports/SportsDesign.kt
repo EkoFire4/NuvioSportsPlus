@@ -562,9 +562,10 @@ internal fun SportsPlusHero(
     }
     val league = SportsCatalog.league(ev.leagueId)
     val sides = ev.ordered(league?.sport ?: Sport.OTHER)
-    val left = teamColor(sides.firstOrNull()?.team)
-    val right = teamColor(sides.lastOrNull()?.team)
-    Box(modifier.fillMaxWidth().height(220.dp)
+    val look = eventLook(ev, league)
+    val left = if (sides.size == 2) teamColor(sides.firstOrNull()?.team) else look.color
+    val right = if (sides.size == 2) teamColor(sides.lastOrNull()?.team) else Color(0xFF101827)
+    Box(modifier.fillMaxWidth().height(252.dp)
         .sportsFrame(focused, true, Color(0xFFFFCE54))
         .onFocusChanged { focused = it.isFocused; GameFocus.changed(owner, ev, it.isFocused) }
         .combinedClickable(interactionSource = remember { MutableInteractionSource() },
@@ -599,19 +600,22 @@ internal fun SportsPlusHero(
                                 color = Color.White, size = 26.sp, weight = FontWeight.Black)
                         }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            TeamLogo(side.team, 66.dp)
+                            TeamLogo(side.team, 78.dp)
                             LiveText(side.team.name, color = Color.White, size = 17.sp, weight = FontWeight.Bold, maxLines = 1)
                         }
                     }
                 }
             } else {
-                LiveText(ev.title, color = Color.White, size = 25.sp, weight = FontWeight.Black, maxLines = 2)
+                Column {
+                    look.label?.let { LiveText(it, color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Bold) }
+                    LiveText(look.headline, color = Color.White, size = 28.sp, weight = FontWeight.Black, maxLines = 2)
+                }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LiveText(cornerStatus(ev, use24h, hideScores) + "  •  " +
-                    if (sources > 0) "$sources matched sources" else "Check channels",
+                    if (sources > 0) "$sources matched sources" else "No matched source",
                     color = Color.White, size = 12.sp, modifier = Modifier.weight(1f))
-                LiveText("VIEW EVENT  ›", color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Black)
+                LiveText(if (sources > 0) "VIEW SOURCES  ›" else "EVENT DETAILS  ›", color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Black)
             }
             if (ev.state == GameState.LIVE) GameProgress(progressOf(ev, now))
         }
