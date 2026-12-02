@@ -146,6 +146,20 @@ internal fun MyTeamsRows(
     onQuickWatch: (SportsEvent) -> Unit,
     onPick: () -> Unit
 ) {
+    // SportsPlus: add focused discovery rows without changing the shared event or playback policy.
+    val dashboardRows = remember(page, now / 60_000L) {
+        val events = page.rows.flatMap { it.events }.distinctBy { it.id }
+        val live = events.filter { it.state == GameState.LIVE }.sortedBy { it.startMs }.take(24)
+        val starting = events.filter {
+            it.state == GameState.PRE && it.hasTime &&
+                it.startMs in now..(now + SportsWatchPolicy.STARTING_SOON_MS)
+        }.sortedBy { it.startMs }.take(24)
+        buildList {
+            if (live.isNotEmpty()) add(SportsRow("sportsplus-live", "Live Now", SportsRow.Kind.UPCOMING, events = live))
+            if (starting.isNotEmpty()) add(SportsRow("sportsplus-soon", "Starting Soon", SportsRow.Kind.UPCOMING, events = starting))
+            addAll(page.rows)
+        }
+    }
     val playingId = playingKey?.let { key ->
         val games = remember(page) { page.heroes + page.rows.flatMap { it.events } }
         playingEventId(key, games, matches, now)
@@ -160,14 +174,14 @@ internal fun MyTeamsRows(
     // The top half follows the card you're on: the big card shows the highlighted row game (the
     // next big game again when the highlight goes back up to it), the table beside it its league.
     var previewId by remember { mutableStateOf<String?>(null) }
-    val preview = remember(page, previewId) {
-        previewId?.let { id -> page.rows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
+    val preview = remember(dashboardRows, previewId) {
+        previewId?.let { id -> dashboardRows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
     }
     val shownEv: SportsEvent? = preview ?: hero
     val showVideo = videoOn && windowInUse
     // No big card while the window is in use: the highlight starts on the first row instead.
     val firstRowReq: () -> FocusRequester? = {
-        page.rows.firstOrNull { it.events.isNotEmpty() }?.let { r ->
+        dashboardRows.firstOrNull { it.events.isNotEmpty() }?.let { r ->
             requesterFor("${r.key}|${r.events[r.startIndex.coerceIn(0, r.events.size - 1)].id}")
         }
     }
@@ -319,7 +333,7 @@ internal fun MyTeamsRows(
                 modifier = Modifier.weight(1f).keepFocusWhileHeld(horizontal = false),
                 contentPadding = PaddingValues(bottom = 160.dp)
             ) {
-                items(page.rows, key = { it.key }) { row ->
+                items(dashboardRows, key = { it.key }) { row ->
                     Column {
                         RowHeader(row, follows, row.team?.let { places[it.key] })
                         if (row.events.isEmpty()) {
@@ -407,7 +421,11 @@ private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = n
         val ahead = row.events.count { it.state != GameState.POST }
         LiveText(
             when (row.kind) {
-                SportsRow.Kind.UPCOMING -> "Everything you follow, soonest first"
+                SportsRow.Kind.UPCOMING -> when (row.key) {
+                    "sportsplus-live" -> "On now"
+                    "sportsplus-soon" -> "Starts within 30 minutes"
+                    else -> "Everything you follow, soonest first"
+                }
                 SportsRow.Kind.LEAGUE -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
                 else -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
             },
