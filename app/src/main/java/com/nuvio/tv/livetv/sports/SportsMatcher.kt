@@ -232,6 +232,12 @@ internal class SportsMatcher(
         val terms = (teamEvents + guideFights + multiEvents).distinctBy { it.id }.associate { ev -> ev.id to termsFor(ev) }
         val fightCards = teamEvents.filter { it.id in input.requestedGames && SportsCatalog.league(it.leagueId)?.sport == Sport.FIGHTING }
             .associate { it.id to UFC_NUMBER.find(norm(it.title))?.groupValues?.get(1) }
+        // Numbered UFC cards can be identified on dedicated channels even without an EPG.
+        val numberedFightCards = (teamEvents + guideFights).filter {
+            SportsCatalog.league(it.leagueId)?.sport == Sport.FIGHTING
+        }.mapNotNull { ev ->
+            UFC_NUMBER.find(norm(ev.title))?.groupValues?.get(1)?.let { ev.id to it }
+        }.toMap()
 
         // Tournaments and race weekends running at the same time (several tennis events, two golf
         // tours): a channel or show that just says "Tennis" or "Golf" can't tell them apart.
@@ -472,14 +478,17 @@ internal class SportsMatcher(
             val discEvent = ev.id in discIds
             // Only channels whose name has one of the game's words can match: look at those, not
             // all of them (with tens of thousands of channels, every game against every channel took minutes).
-            forNamed(tokenIndex, t.anchorTokens(), names) { ch, nn ->
+            val numberedCard = numberedFightCards[ev.id]
+            val anchors = if (numberedCard != null) t.anchorTokens() + setOf("ufc", "ppv") else t.anchorTokens()
+            forNamed(tokenIndex, anchors, names) { ch, nn ->
                 if (!discEvent && ch.key in discNames) return@forNamed
-                val card = fightCards[ev.id]
-                if (ev.id in fightCards && (FIGHT_STUDIO_WORDS.any { hasWord(nn, it) } ||
+                val card = numberedCard ?: fightCards[ev.id]
+                if ((card != null || ev.id in fightCards) && (FIGHT_STUDIO_WORDS.any { hasWord(nn, it) } ||
                         SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nn, it) })) return@forNamed
                 val namedCard = if (card == null) null else UFC_NUMBER.find(nn)?.groupValues?.get(1)
                 if (namedCard != null && namedCard != card) return@forNamed
-                if (namedCard != null || t.inName(nn)) { add(ev.id, ch.key, 95, "Channel name", null); byName++ }
+                if (namedCard != null) { add(ev.id, ch.key, 95, "Dedicated UFC event: $namedCard", null); byName++ }
+                else if (t.inName(nn)) { add(ev.id, ch.key, 95, "Channel name", null); byName++ }
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
                 else if (ev.id in noStart) {
