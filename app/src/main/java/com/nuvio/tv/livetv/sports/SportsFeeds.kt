@@ -428,6 +428,8 @@ internal class SportsFeeds {
                     val end = start + league.minutes * 60_000L
                     out += SportsEvent(
                         id = "tsdb:${league.id}:$id",
+                        artworkUrl = listOf("artwork", "thumb", "strThumb", "fanart", "strFanart", "strFanart1", "banner", "strBanner")
+                            .firstNotNullOfOrNull { key -> e.str(key)?.takeIf { it.startsWith("https://") } },
                         leagueId = league.id,
                         startMs = start,
                         hasTime = hasTime,
@@ -477,6 +479,8 @@ internal class SportsFeeds {
                 val round = e.optInt("round", 0).takeIf { it > 0 }
                 out += SportsEvent(
                     id = "tsdb:${league.id}:$id",
+                    artworkUrl = listOf("artwork", "thumb", "strThumb", "fanart", "strFanart", "strFanart1", "banner", "strBanner")
+                        .firstNotNullOfOrNull { key -> e.str(key)?.takeIf { it.startsWith("https://") } },
                     leagueId = league.id,
                     startMs = start,
                     hasTime = hasTime,
@@ -642,6 +646,8 @@ internal class SportsFeeds {
                 val end = start + (league?.minutes ?: 120) * 60_000L
                 out.getOrPut(leagueId) { ArrayList() } += SportsEvent(
                     id = "tsdb:" + (e.str("id") ?: "$leagueId:$name:$start"),
+                    artworkUrl = listOf("artwork", "thumb", "strThumb", "fanart", "strFanart", "strFanart1", "banner", "strBanner")
+                        .firstNotNullOfOrNull { key -> e.str(key)?.takeIf { it.startsWith("https://") } },
                     leagueId = leagueId,
                     startMs = start,
                     hasTime = hasTime,
