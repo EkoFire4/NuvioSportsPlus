@@ -916,6 +916,12 @@ internal class SportsFeeds {
             ranked.withIndex().sortedWith(compareBy({ it.value.second }, { if (isApp(it.value.first)) 1 else 0 }, { it.index }))
                 .forEach { broadcasts += it.value.first }
             val venue = comp?.optJSONObject("venue")?.str("fullName") ?: ev.optJSONObject("circuit")?.str("fullName")
+            val venueImages = comp?.optJSONObject("venue")?.optJSONArray("images")
+            val artwork = venueImages?.let { images ->
+                (0 until images.length()).mapNotNull { index ->
+                    images.optJSONObject(index)?.str("href")?.takeIf { it.startsWith("https://") }
+                }.firstOrNull()
+            }
             val week = ev.optJSONObject("week")?.optInt("number", 0)?.takeIf { it > 0 }?.let { "Week $it" }
             val headline = comp?.optJSONArray("notes")?.optJSONObject(0)?.str("headline")
 
@@ -944,6 +950,7 @@ internal class SportsFeeds {
                     state = evState,
                     title = ev.str("name") ?: ev.str("shortName") ?: league.name,
                     subtitle = listOfNotNull(headline, venue).joinToString(" · ").ifBlank { null },
+                    artworkUrl = artwork,
                     status = status,
                     away = null, home = null,
                     broadcasts = broadcasts.toList(),
@@ -1018,6 +1025,7 @@ internal class SportsFeeds {
                 state = state,
                 title = title,
                 subtitle = listOfNotNull(headline, week, venue).joinToString(" · ").ifBlank { null },
+                    artworkUrl = artwork,
                 status = status,
                 away = if (offense == a.team.id) a.copy(onOffense = true) else a,
                 home = if (offense == h.team.id) h.copy(onOffense = true) else h,
