@@ -98,6 +98,15 @@ class LiveTvSettingsViewModel @Inject constructor(
     fun restoreBackup(backup: com.nuvio.tv.livetv.sync.LiveTvBackupFile.Backup, onDone: (Boolean) -> Unit) = viewModelScope.launch {
         val ok = runCatching {
             if (!prefs.canRestoreBackup(backup.data)) error("empty backup")
+            val current = prefs.exportForBackup()
+            if (prefs.canRestoreBackup(current)) {
+                val saved = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val bytes = com.nuvio.tv.livetv.sync.LiveTvBackupFile.encode(current)
+                    val name = "Before restore " + System.currentTimeMillis() + ".nptv"
+                    com.nuvio.tv.livetv.sync.LiveTvBackupFile.saveOnTv(context, bytes, name)
+                }
+                check(saved != null) { "Could not save safety backup; restoration cancelled" }
+            }
             val changed = prefs.importFromBackup(backup.data)
             com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Backup file: restored a backup from ${backup.device.ifBlank { "another device" }}")
             repository.reloadAfterSync(changed)
