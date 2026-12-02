@@ -3354,6 +3354,13 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                             color = NuvioTheme.colors.TextPrimary
                         )
                     }
+                    handle?.alternativeUrls.orEmpty().take(2).forEach { address ->
+                        Text(
+                            text = context.getString(R.string.iptv_settings_phone_address, address),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NuvioTheme.colors.TextSecondary
+                        )
+                    }
                 }
             }
             Text(
