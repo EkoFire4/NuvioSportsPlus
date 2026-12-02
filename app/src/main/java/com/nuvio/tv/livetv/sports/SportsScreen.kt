@@ -1432,24 +1432,32 @@ private fun GameList(
                 }
             }
         }
-        val featured = sections.live.firstOrNull() ?: sections.upcoming.firstOrNull()
-        if (featured != null && columns > 1) {
+        val featured = (sections.live.ifEmpty { sections.upcoming })
+            .maxByOrNull { ev -> (if (isMine(ev, follows)) 1000 else 0) + matches[ev.id].orEmpty().size.coerceAtMost(100) }
+        if (featured != null) {
             item(key = "sportsplus_featured_label") {
-                SectionHeader("FEATURED EVENT", live = featured in sections.live, bottom = 0.dp)
+                SectionHeader("SPORTSPLUS  •  MATCH CENTRE", live = featured in sections.live, bottom = 0.dp)
             }
             val featuredFocus = firstMod()
             item(key = "sportsplus_featured_" + featured.id) {
-                GameCard(
-                    ev = featured,
-                    follows = follows,
-                    now = now,
-                    use24h = use24h,
-                    hideScores = settings.hideScores,
-                    playing = playing(featured),
+                SportsPlusHero(
+                    ev = featured, now = now, use24h = use24h,
+                    hideScores = settings.hideScores, playing = playing(featured),
+                    sources = matches[featured.id].orEmpty().size,
                     modifier = Modifier.fillMaxWidth().then(featuredFocus),
                     onClick = { onOpen(featured) },
                     onLongClick = { onQuickWatch(featured) }
                 )
+            }
+            item(key = "sportsplus_overview") {
+                Row(Modifier.fillMaxWidth().clip(SportsLook.SmallShape)
+                    .background(Color(0xFF182131)).padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly) {
+                    LiveText("${sections.live.size} LIVE", color = Color(0xFFFF7777), size = 13.sp, weight = FontWeight.Bold)
+                    LiveText("${sections.upcoming.size} UPCOMING", color = Color.White, size = 13.sp, weight = FontWeight.Bold)
+                    LiveText("${(sections.live + sections.upcoming).count { matches[it.id].orEmpty().isNotEmpty() }} WITH SOURCES",
+                        color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Bold)
+                }
             }
         }
         if (sections.live.isNotEmpty()) {
