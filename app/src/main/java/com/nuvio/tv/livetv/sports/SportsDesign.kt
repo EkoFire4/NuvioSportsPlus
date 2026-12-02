@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
@@ -582,6 +583,16 @@ internal fun SportsPlusHero(
                 drawOval(Color.White.copy(alpha = 0.09f), topLeft = Offset(size.width * 0.1f, size.height * 0.65f),
                     size = Size(size.width * 0.8f, size.height * 0.5f), style = Stroke(2.dp.toPx()))
             })
+        // Use existing provider crests as subtle background artwork; the arena remains the fallback.
+        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically) {
+            sides.takeIf { it.size == 2 }?.forEach { side ->
+                side.team.logo?.takeIf { it.startsWith("https://") }?.let { logo ->
+                    AsyncImage(model = logo, contentDescription = null, contentScale = ContentScale.Fit,
+                        modifier = Modifier.weight(1f).height(210.dp).alpha(0.13f))
+                } ?: Spacer(Modifier.weight(1f))
+            }
+        }
         Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0xAA000000))))
             .padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
