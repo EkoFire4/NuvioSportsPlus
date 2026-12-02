@@ -223,7 +223,13 @@ object AddFromPhoneServer {
         val found = NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback }
             .flatMap { nif -> nif.inetAddresses.toList().filter { it is Inet4Address && it.isSiteLocalAddress }.map { nif.name to it.hostAddress } }
-        (found.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") } ?: found.firstOrNull())?.second
+        // Never advertise a VPN tunnel or a virtual bridge as the phone's LAN destination.
+        val lan = found.filterNot { (name, _) ->
+            val n = name.lowercase()
+            listOf("tun", "tap", "wg", "ppp", "docker", "veth", "p2p", "rmnet", "dummy", "virbr").any { n.startsWith(it) }
+        }
+        (lan.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") }
+            ?: lan.firstOrNull())?.second
     }.getOrNull()
 
     /** One line of the request head, read byte by byte (the body that follows is read as bytes). */
