@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -37,6 +38,19 @@ class SportsViewModel @Inject constructor(
 ) : ViewModel() {
     private val channelProbeHost = probeHost.bind(viewModelScope)
     internal val channelChecks get() = channelProbeHost.results
+    private val _reliability = MutableStateFlow<Map<String, com.nuvio.tv.livetv.sports.probe.SportsReliability>>(emptyMap())
+    internal val reliability = _reliability.asStateFlow()
+
+    private fun recordReliability(results: Map<String, com.nuvio.tv.livetv.sports.probe.SportsProbeResult>) {
+        val next = _reliability.value.toMutableMap()
+        results.forEach { (key, result) ->
+            val previous = next[key] ?: com.nuvio.tv.livetv.sports.probe.SportsReliability()
+            val observed = previous.observe(result)
+            if (observed != previous) next[key] = observed
+        }
+        _reliability.value = next.entries.sortedByDescending { it.value.lastCheckedAtMs }
+            .take(3000).associate { it.key to it.value }
+    }
     internal val probeBlockedByPlayback get() = channelProbeHost.blockedByPlayback
     internal val recheckingChannels get() = channelProbeHost.rechecking
     internal fun openChannelChecks(eventId: String, channels: List<LiveChannel>, automatic: Boolean) = channelProbeHost.open(eventId, channels, automatic)
@@ -128,6 +142,7 @@ class SportsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, 2 to 5)
 
     init {
+        viewModelScope.launch { channelChecks.collect { recordReliability(it) } }
         viewModelScope.launch { recordings.schedules.collect { SportsRecordings.update(it) } }
         repo.start()
         viewModelScope.launch {
