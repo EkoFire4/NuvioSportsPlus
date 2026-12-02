@@ -24,7 +24,8 @@ object LiveTvBackupFile {
     const val MIME = "application/octet-stream"
     private const val FORMAT = "nuvio-plus-iptv-backup"
     private const val VERSION = 1
-    private const val FOLDER = "Nuvio + IPTV"
+    private const val FOLDER = "NuvioSportsPlus"
+    private const val LEGACY_FOLDER = "Nuvio + IPTV"
     /** Bigger than any real setup; a file this big isn't one of ours. */
     const val MAX_BYTES = 8 * 1024 * 1024
 
@@ -32,7 +33,7 @@ object LiveTvBackupFile {
     class Backup(val data: JSONObject, val createdAt: Long, val device: String)
 
     fun fileName(now: Long = System.currentTimeMillis()): String =
-        "Nuvio + IPTV backup ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
+        "NuvioSportsPlus backup ${SimpleDateFormat("yyyy-MM-dd HHmm", Locale.US).format(Date(now))}.$EXTENSION"
 
     /** The file's contents for the setup [data] (from LiveTvPreferences.exportForSync). */
     fun encode(data: JSONObject, now: Long = System.currentTimeMillis()): ByteArray = JSONObject()
@@ -110,9 +111,10 @@ object LiveTvBackupFile {
             }
             out
         } else {
-            val dir = File(context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir, FOLDER)
-            (dir.listFiles { f -> f.name.endsWith(".$EXTENSION", ignoreCase = true) } ?: emptyArray())
-                .sortedByDescending { it.lastModified() }
+            val base = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: context.filesDir
+            listOf(FOLDER, LEGACY_FOLDER).flatMap { folder ->
+                File(base, folder).listFiles { f -> f.name.endsWith(".$EXTENSION", ignoreCase = true) }?.toList().orEmpty()
+            }.sortedByDescending { it.lastModified() }
                 .map { Saved(it.name, it.lastModified(), Uri.fromFile(it).toString()) }
         }
     }.getOrDefault(emptyList())
