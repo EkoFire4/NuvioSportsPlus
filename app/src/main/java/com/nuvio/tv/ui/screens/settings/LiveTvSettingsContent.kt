@@ -3228,6 +3228,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
     val closeFocus = remember { FocusRequester() }
     var handle by remember { mutableStateOf<com.nuvio.tv.livetv.crash.AddFromPhoneServer.Handle?>(null) }
     var noNetwork by remember { mutableStateOf(false) }
+    var startupFailure by remember { mutableStateOf<String?>(null) }
     var added by remember { mutableStateOf(listOf<String>()) }
     val logoRes = com.nuvio.tv.livetv.branding.LiveTvBranding.iptvWordmark(NuvioTheme.currentTheme.brandWordmarkResource)
     val accentArgb = NuvioTheme.colors.Secondary.toArgb()
@@ -3264,7 +3265,8 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
         val h = com.nuvio.tv.livetv.crash.AddFromPhoneServer.start(
             texts = phoneTexts,
             accent = String.format(java.util.Locale.US, "#%06X", accentArgb and 0xFFFFFF),
-            logo = { logoBytes }
+            logo = { logoBytes },
+            onStartupFailure = { startupFailure = it }
         ) { e ->
             val line = when (e.kind) {
                 "xtream" -> {
@@ -3320,7 +3322,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
     NuvioDialog(onDismiss = onDismiss, title = context.getString(R.string.iptv_settings_add_from_your_phone), width = 620.dp) {
         if (noNetwork) {
             Text(
-                text = context.getString(R.string.iptv_settings_connect_this_tv_to_your_home_wi_fi),
+                text = startupFailure ?: context.getString(R.string.iptv_settings_connect_this_tv_to_your_home_wi_fi),
                 style = MaterialTheme.typography.bodyMedium,
                 color = NuvioTheme.colors.TextSecondary,
                 modifier = Modifier.fillMaxWidth()
@@ -3353,6 +3355,9 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                             style = MaterialTheme.typography.bodySmall,
                             color = NuvioTheme.colors.TextPrimary
                         )
+                    }
+                    if (handle != null && qrBitmap == null) {
+                        Text("QR unavailable. Enter the full HTTP address manually.", style = MaterialTheme.typography.bodySmall, color = NuvioTheme.colors.TextSecondary)
                     }
                     handle?.alternativeUrls.orEmpty().take(2).forEach { address ->
                         Text(
