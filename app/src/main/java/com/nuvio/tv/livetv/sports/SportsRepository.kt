@@ -365,7 +365,7 @@ class SportsRepository @Inject constructor(
         val espn = RugbyLive.fixAll(l.values.flatMap { it.events } + w.values.flatMap { it.events }, rugby, now)
         // A match ESPN lists, found again in the guide (or a schedule file) under a guide-only
         // league of the same sport, shows once: the ESPN one, with its score. "The same match":
-        // within 3 hours, with one of ESPN's team names in the title. Any sport, not just rugby.
+        // within 3 hours, with both of ESPN's team names in the title. Any sport, not just rugby.
         // (TheSportsDB's leagues count too: rugby league and cricket are also in the guide.)
         // Each game's team names made searchable once (not again for every guide show compared).
         val espnBySport = (espn + tsdb).filter { it.away != null && it.home != null }
@@ -384,7 +384,9 @@ class SportsRepository @Inject constructor(
             var t: String? = null
             while (i < same.size && same[i].first <= ev.startMs + 3 * HOUR) {
                 val text = t ?: SportsCatalog.norm(ev.title + " " + (ev.subtitle ?: "")).also { t = it }
-                if (same[i].second.any { text.contains(it) }) return true
+                // Both distinct team names must be present; a single shared team is not a duplicate.
+                val teams = same[i].second.distinct()
+                if (teams.size == 2 && teams.all { SportsCatalog.hasWord(text, it) }) return true
                 i++
             }
             return false
