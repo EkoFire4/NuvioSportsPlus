@@ -66,7 +66,18 @@ class SportsViewModel @Inject constructor(
 
     internal val probeBlockedByPlayback get() = channelProbeHost.blockedByPlayback
     internal val recheckingChannels get() = channelProbeHost.rechecking
-    internal fun openChannelChecks(eventId: String, channels: List<LiveChannel>, automatic: Boolean) = channelProbeHost.open(eventId, channels, automatic)
+    internal fun openChannelChecks(eventId: String, channels: List<LiveChannel>, automatic: Boolean) {
+        val next = _reliability.value.toMutableMap()
+        channels.forEach { channel ->
+            if (channel.key !in next) {
+                val saved = readReliability(channel.key)
+                if (saved.lastCheckedAtMs > 0L) next[channel.key] = saved
+            }
+        }
+        _reliability.value = next.entries.sortedByDescending { it.value.lastCheckedAtMs }
+            .take(3000).associate { it.key to it.value }
+        channelProbeHost.open(eventId, channels, automatic)
+    }
     internal fun closeChannelChecks(eventId: String) = channelProbeHost.close(eventId)
     internal fun recheckChannels(eventId: String) = channelProbeHost.recheck(eventId)
     internal fun prioritizeChannelChecks(keys: List<String>) = channelProbeHost.prioritize(keys)
