@@ -749,7 +749,7 @@ internal fun UpcomingRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(50.dp)
+            .height(76.dp)
             .sportsFrame(focused, false, accent, radius = 12.dp, clipContent = false)
             .onFocusChanged { focused = it.isFocused; GameFocus.changed(focusOwner, ev, it.isFocused) }
             .combinedClickable(
@@ -758,6 +758,11 @@ internal fun UpcomingRow(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
+            .background(Brush.horizontalGradient(listOf(
+                teamColor(sides.firstOrNull()?.team).copy(alpha = 0.22f),
+                Color.Transparent,
+                teamColor(sides.lastOrNull()?.team).copy(alpha = 0.18f)
+            )))
             .padding(start = 12.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -767,7 +772,7 @@ internal fun UpcomingRow(
             LiveText(if (ampm != null) time.dropLast(2).trim() else time, color = Color.White, size = 14.sp, weight = FontWeight.Black)
             ampm?.let { LiveText(" $it", color = SportsLook.Dim, size = 8.sp, weight = FontWeight.Bold) }
         }
-        EventMark(ev, league, 20.dp)
+        EventMark(ev, league, 26.dp)
         Box(Modifier.padding(horizontal = 10.dp).width(1.dp).height(26.dp).background(SportsLook.Divider))
         if (sides.size == 2) {
             UpcomingTeam(sides[0], follows.followsTeam(ev.leagueId, sides[0].team.id), Modifier.weight(1f))
@@ -795,11 +800,11 @@ internal fun UpcomingRow(
 @Composable
 private fun UpcomingTeam(side: Side, followed: Boolean, modifier: Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        TeamLogo(side.team, 26.dp)
+        TeamLogo(side.team, 34.dp)
         Spacer(Modifier.width(7.dp))
         Column {
-            LiveText(side.rankedName() + if (followed) " ★" else "", color = Color.White, size = 11.sp, weight = FontWeight.ExtraBold)
-            side.record?.let { LiveText(it, color = SportsLook.Dim, size = 8.sp) }
+            LiveText(side.rankedName() + if (followed) " ★" else "", color = Color.White, size = 13.sp, weight = FontWeight.ExtraBold)
+            side.record?.let { LiveText(it, color = SportsLook.Dim, size = 10.sp) }
         }
     }
 }
