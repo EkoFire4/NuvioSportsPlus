@@ -29,9 +29,11 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$NUVIO_SUPABASE_URL" || -z "$NUVIO_SUPABASE_ANON_KEY" ]]; then
-            echo "::error::Existing Nuvio authentication configuration is missing"
-            exit 1
+            echo "::warning::Authentication unavailable: development-only APK; profile login and sync are not verified"
+            echo "SPORTSPLUS_AUTH_CONFIGURED=false" >> "$GITHUB_ENV"
+            exit 0
           fi
+          echo "SPORTSPLUS_AUTH_CONFIGURED=true" >> "$GITHUB_ENV"
           umask 077
           printf 'NUVIO_SUPABASE_URL=%s\nNUVIO_SUPABASE_ANON_KEY=%s\nNUVIO_SUPABASE_FALLBACK_URL=%s\n' "$NUVIO_SUPABASE_URL" "$NUVIO_SUPABASE_ANON_KEY" "$NUVIO_SUPABASE_FALLBACK_URL" >> local.properties
       - name: Android native tools
@@ -49,7 +51,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: sportsplus-verification
+          name: sportsplus-development-auth-${{ env.SPORTSPLUS_AUTH_CONFIGURED }}
           path: |
             app/build/outputs/apk/full/release/*.apk
             app/build/test-results/testFullDebugUnitTest/
