@@ -1,0 +1,27 @@
+name: SportsPlus authentication preflight
+on:
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/sportsplus-auth-preflight.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public authentication configuration
+        env:
+          URL: ${{ secrets.NUVIO_SUPABASE_URL }}
+          KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=0
+          if [[ -z "$URL" ]]; then echo "::error::NUVIO_SUPABASE_URL unavailable"; missing=1; fi
+          if [[ -z "$KEY" ]]; then echo "::error::NUVIO_SUPABASE_ANON_KEY unavailable"; missing=1; fi
+          test "$missing" -eq 0
+          [[ "${URL%/}" == "https://bxhcyasrgohxwldyuvfn.supabase.co" ]] || { echo "::error::Unexpected backend URL"; exit 1; }
+          python3 -c 'import os,base64,json; k=os.environ["KEY"]; p=k.split(".")[1]; assert json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4)))["role"]=="anon", "Expected legacy anon key"' 
+          curl --silent --show-error --fail --connect-timeout 10 --max-time 30 -H "apikey: $KEY" "${URL%/}/auth/v1/settings" -o /dev/null
+          echo "Authentication preflight PASSED"
