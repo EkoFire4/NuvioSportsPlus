@@ -547,6 +547,77 @@ internal fun GameCard(
     }
 }
 
+/** SportsPlus television hero: large crests, competition identity and a lightweight arena backdrop. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun SportsPlusHero(
+    ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean,
+    playing: Boolean, sources: Int, modifier: Modifier = Modifier,
+    onClick: () -> Unit, onLongClick: () -> Unit
+) {
+    var focused by remember { mutableStateOf(false) }
+    val owner = remember(ev.id) { Any() }
+    androidx.compose.runtime.DisposableEffect(owner) {
+        onDispose { GameFocus.changed(owner, ev, false) }
+    }
+    val league = SportsCatalog.league(ev.leagueId)
+    val sides = ev.ordered(league?.sport ?: Sport.OTHER)
+    val left = teamColor(sides.firstOrNull()?.team)
+    val right = teamColor(sides.lastOrNull()?.team)
+    Box(modifier.fillMaxWidth().height(220.dp)
+        .sportsFrame(focused, true, Color(0xFFFFCE54))
+        .onFocusChanged { focused = it.isFocused; GameFocus.changed(owner, ev, it.isFocused) }
+        .combinedClickable(interactionSource = remember { MutableInteractionSource() },
+            indication = null, onClick = onClick, onLongClick = onLongClick)) {
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(left, Color(0xFF101827), right)))
+            .drawBehind {
+                // Stylised arena lights and pitch markings; no network image dependency.
+                for (i in 0..5) {
+                    val x = size.width * (i + 0.5f) / 6f
+                    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent),
+                        center = Offset(x, 0f), radius = size.height * 0.55f),
+                        radius = size.height * 0.55f, center = Offset(x, 0f))
+                }
+                drawOval(Color.White.copy(alpha = 0.09f), topLeft = Offset(size.width * 0.1f, size.height * 0.65f),
+                    size = Size(size.width * 0.8f, size.height * 0.5f), style = Stroke(2.dp.toPx()))
+            })
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0xAA000000))))
+            .padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                EventMark(ev, league, 28.dp)
+                Spacer(Modifier.width(8.dp))
+                LiveText(league?.name ?: "SPORTS", color = Color.White, size = 13.sp, weight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f))
+                StateBadge(ev, playing, use24h)
+            }
+            if (sides.size == 2) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly) {
+                    sides.forEachIndexed { index, side ->
+                        if (index == 1) {
+                            LiveText(if (ev.hasScore && !hideScores) sides.joinToString(" – ") { it.score.orEmpty() } else "VS",
+                                color = Color.White, size = 26.sp, weight = FontWeight.Black)
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            TeamLogo(side.team, 66.dp)
+                            LiveText(side.team.name, color = Color.White, size = 17.sp, weight = FontWeight.Bold, maxLines = 1)
+                        }
+                    }
+                }
+            } else {
+                LiveText(ev.title, color = Color.White, size = 25.sp, weight = FontWeight.Black, maxLines = 2)
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                LiveText(cornerStatus(ev, use24h, hideScores) + "  •  " +
+                    if (sources > 0) "$sources matched sources" else "Check channels",
+                    color = Color.White, size = 12.sp, modifier = Modifier.weight(1f))
+                LiveText("VIEW EVENT  ›", color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Black)
+            }
+            if (ev.state == GameState.LIVE) GameProgress(progressOf(ev, now))
+        }
+    }
+}
+
 /** How an event without two teams is shown: its headline, colour, label and whether it's a big event. */
 internal class EventLook(val headline: String, val color: Color, val text: Color, val label: String?, val premium: Boolean)
 
