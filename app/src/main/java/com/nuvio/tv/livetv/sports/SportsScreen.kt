@@ -1432,6 +1432,26 @@ private fun GameList(
                 }
             }
         }
+        val featured = sections.live.firstOrNull() ?: sections.upcoming.firstOrNull()
+        if (featured != null && columns > 1) {
+            item(key = "sportsplus_featured_label") {
+                SectionHeader("FEATURED EVENT", live = featured in sections.live, bottom = 0.dp)
+            }
+            val featuredFocus = firstMod()
+            item(key = "sportsplus_featured_" + featured.id) {
+                GameCard(
+                    ev = featured,
+                    follows = follows,
+                    now = now,
+                    use24h = use24h,
+                    hideScores = settings.hideScores,
+                    playing = playing(featured),
+                    modifier = Modifier.fillMaxWidth().then(featuredFocus),
+                    onClick = { onOpen(featured) },
+                    onLongClick = { onQuickWatch(featured) }
+                )
+            }
+        }
         if (sections.live.isNotEmpty()) {
             item(key = "live_label") { SectionHeader("LIVE NOW", live = true, count = sections.live.size, bottom = 0.dp) }
             cardRows("live_", sections.live)
