@@ -115,7 +115,11 @@ object BackupPhoneServer {
         val found = NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback }
             .flatMap { nif -> nif.inetAddresses.toList().filter { it is Inet4Address && it.isSiteLocalAddress }.map { nif.name to it.hostAddress } }
-        (found.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") } ?: found.firstOrNull())?.second
+        val lan = found.filterNot { (name, _) ->
+            val n = name.lowercase()
+            listOf("tun", "tap", "wg", "ppp", "docker", "veth", "p2p", "rmnet", "dummy", "virbr").any { n.startsWith(it) }
+        }
+        (lan.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") } ?: lan.firstOrNull())?.second
     }.getOrNull()
 
     private fun readLine(input: InputStream): String? {
@@ -187,7 +191,7 @@ object BackupPhoneServer {
                             if (n < 0) break
                             read += n
                         }
-                        val found = LiveTvBackupFile.decode(bytes.copyOf(read))
+                        val found = if (read == length) LiveTvBackupFile.decode(bytes) else null
                         if (found == null) send("200 OK", "application/json", json(false, texts.notBackup))
                         else send("200 OK", "application/json", json(true, runCatching { onRestore(found) }.getOrElse { texts.notBackup }))
                     }
