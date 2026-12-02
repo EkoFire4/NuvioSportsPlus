@@ -188,9 +188,10 @@ class ProfileSyncService @Inject constructor(
                     put("p_current_pin", currentPin)
                 }
             }
-            withJwtRefreshRetry {
-                postgrest.rpc("set_profile_pin", params)
+            val accepted = withJwtRefreshRetry {
+                postgrest.rpc("set_profile_pin", params).decodeAs<Boolean>()
             }
+            check(accepted) { "Incorrect PIN or profile temporarily locked" }
             SetProfilePinResult.Success
         } catch (e: Exception) {
             Log.e(TAG, "Failed to set profile PIN", e)
@@ -213,9 +214,10 @@ class ProfileSyncService @Inject constructor(
                     put("p_current_pin", currentPin)
                 }
             }
-            withJwtRefreshRetry {
-                postgrest.rpc("clear_profile_pin", params)
+            val accepted = withJwtRefreshRetry {
+                postgrest.rpc("clear_profile_pin", params).decodeAs<Boolean>()
             }
+            check(accepted) { "Incorrect PIN or profile temporarily locked" }
             Result.success(Unit)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to clear profile PIN", e)
