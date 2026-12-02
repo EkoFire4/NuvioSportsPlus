@@ -1,0 +1,41 @@
+name: SportsPlus verification
+on:
+  push:
+    branches: [sportsplus-development]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Android native tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;29.0.14206865"
+      - name: Compile and run sports regression tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.livetv.sports.*' --stacktrace
+      - name: Build isolated test APK
+        env:
+          CI_USE_DEBUG_SIGNING: "true"
+        run: |
+          ./gradlew :app:assembleFullRelease -PlivetvTestBuild=true -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sportsplus-verification
+          path: |
+            app/build/outputs/apk/full/release/*.apk
+            app/build/test-results/testFullDebugUnitTest/
