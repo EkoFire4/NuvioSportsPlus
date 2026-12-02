@@ -35,22 +35,35 @@ class SportsViewModel @Inject constructor(
     private val watchSelection: SportsWatchSelection,
     private val profiles: com.nuvio.tv.core.profile.ProfileManager,
     probeHost: SportsProbeHost,
+    @dagger.hilt.android.qualifiers.ApplicationContext context: android.content.Context,
 ) : ViewModel() {
     private val channelProbeHost = probeHost.bind(viewModelScope)
     internal val channelChecks get() = channelProbeHost.results
+    private val reliabilityPrefs = context.getSharedPreferences("sportsplus_reliability_v1", android.content.Context.MODE_PRIVATE)
+    private fun reliabilityKey(key: String): String =
+        java.security.MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it.toInt() and 255) }
+
     private val _reliability = MutableStateFlow<Map<String, com.nuvio.tv.livetv.sports.probe.SportsReliability>>(emptyMap())
     internal val reliability = _reliability.asStateFlow()
 
     private fun recordReliability(results: Map<String, com.nuvio.tv.livetv.sports.probe.SportsProbeResult>) {
         val next = _reliability.value.toMutableMap()
         results.forEach { (key, result) ->
-            val previous = next[key] ?: com.nuvio.tv.livetv.sports.probe.SportsReliability()
+            val previous = next[key] ?: readReliability(key)
             val observed = previous.observe(result)
-            if (observed != previous) next[key] = observed
+            if (observed.lastCheckedAtMs > 0L) next[key] = observed
+            if (observed != previous) reliabilityPrefs.edit().putString(reliabilityKey(key),
+                "${observed.successes},${observed.failures},${observed.lastCheckedAtMs}").apply()
         }
         _reliability.value = next.entries.sortedByDescending { it.value.lastCheckedAtMs }
             .take(3000).associate { it.key to it.value }
     }
+    private fun readReliability(key: String): com.nuvio.tv.livetv.sports.probe.SportsReliability = runCatching {
+        val parts = reliabilityPrefs.getString(reliabilityKey(key), null)?.split(",") ?: return@runCatching com.nuvio.tv.livetv.sports.probe.SportsReliability()
+        com.nuvio.tv.livetv.sports.probe.SportsReliability(parts[0].toDouble(), parts[1].toDouble(), parts[2].toLong())
+    }.getOrDefault(com.nuvio.tv.livetv.sports.probe.SportsReliability())
+
     internal val probeBlockedByPlayback get() = channelProbeHost.blockedByPlayback
     internal val recheckingChannels get() = channelProbeHost.rechecking
     internal fun openChannelChecks(eventId: String, channels: List<LiveChannel>, automatic: Boolean) = channelProbeHost.open(eventId, channels, automatic)
