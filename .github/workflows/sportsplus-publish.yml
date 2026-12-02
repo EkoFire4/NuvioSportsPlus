@@ -1,0 +1,33 @@
+name: Publish verified SportsPlus APK
+on:
+  push:
+    branches: [sportsplus-development]
+    paths: ['.github/workflows/sportsplus-publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11
+      - uses: actions/download-artifact@v4
+        with:
+          name: sportsplus-verification
+          run-id: 46790698296
+          github-token: ${{ github.token }}
+          path: verified
+      - name: Publish single verified APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' apks < <(find verified -type f -name '*.apk' -print0)
+          test "${#apks[@]}" -eq 1
+          cp "${apks[0]}" NuvioSportsPlus-test.apk
+          sha256sum NuvioSportsPlus-test.apk > NuvioSportsPlus-test.apk.sha256
+          gh release create sportsplus-test-1 NuvioSportsPlus-test.apk NuvioSportsPlus-test.apk.sha256 --target 5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11 --prerelease --title "NuvioSportsPlus — first test build" --notes "Verified build from run 46790698296. Debug-signed isolated test app; device playback not yet verified. Based on NuvioPlusIPTV (GPL-3.0). Source: https://github.com/EkoFire4/NuvioSportsPlus/tree/5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11"
