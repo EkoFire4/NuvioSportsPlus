@@ -583,6 +583,10 @@ internal fun SportsPlusHero(
                 drawOval(Color.White.copy(alpha = 0.09f), topLeft = Offset(size.width * 0.1f, size.height * 0.65f),
                     size = Size(size.width * 0.8f, size.height * 0.5f), style = Stroke(2.dp.toPx()))
             })
+        ev.artworkUrl?.takeIf { it.startsWith("https://") }?.let { artwork ->
+            AsyncImage(model = artwork, contentDescription = null, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().alpha(0.65f))
+        }
         // Use existing provider crests as subtle background artwork; the arena remains the fallback.
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically) {
