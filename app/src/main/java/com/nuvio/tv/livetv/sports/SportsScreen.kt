@@ -1471,6 +1471,28 @@ private fun GameList(
                 }
             }
         }
+        val featuredRail = (rankedLive + sections.upcoming)
+            .distinctBy { it.id }
+            .filter { it.id != featured?.id && hasSource(it) }
+            .take(8)
+        if (featuredRail.isNotEmpty()) {
+            item(key = "sportsplus_rail_label") {
+                SectionHeader("MORE TO WATCH", count = featuredRail.size, bottom = 0.dp)
+            }
+            item(key = "sportsplus_event_rail") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
+                    items(featuredRail, key = { it.id }) { ev ->
+                        GameCard(
+                            ev = ev, follows = follows, now = now, use24h = use24h,
+                            hideScores = settings.hideScores, playing = playing(ev),
+                            modifier = Modifier.width(340.dp),
+                            onClick = { onOpen(ev) },
+                            onLongClick = { onQuickWatch(ev) }
+                        )
+                    }
+                }
+            }
+        }
         if (sections.live.isNotEmpty()) {
             item(key = "live_label") { SectionHeader("LIVE MATCHES", live = true, count = sections.live.size, bottom = 0.dp) }
             cardRows("live_", rankedLive)
