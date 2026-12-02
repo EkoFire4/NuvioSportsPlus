@@ -20,6 +20,20 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
+      - name: Configure existing Nuvio authentication
+        env:
+          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_SUPABASE_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY }}
+          NUVIO_SUPABASE_FALLBACK_URL: ${{ secrets.NUVIO_SUPABASE_FALLBACK_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NUVIO_SUPABASE_URL" || -z "$NUVIO_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Existing Nuvio authentication configuration is missing"
+            exit 1
+          fi
+          umask 077
+          printf 'NUVIO_SUPABASE_URL=%s\nNUVIO_SUPABASE_ANON_KEY=%s\nNUVIO_SUPABASE_FALLBACK_URL=%s\n' "$NUVIO_SUPABASE_URL" "$NUVIO_SUPABASE_ANON_KEY" "$NUVIO_SUPABASE_FALLBACK_URL" >> local.properties
       - name: Android native tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;29.0.14206865"
