@@ -191,11 +191,18 @@ object AddFromPhoneServer {
         texts: Texts,
         accent: String,
         logo: () -> ByteArray?,
+        onStartupFailure: (String) -> Unit = {},
         onEntry: (Entry) -> String
     ): Handle? {
         val addresses = localAddresses()
-        val ip = addresses.firstOrNull() ?: return null
-        val server = bind() ?: return null
+        val ip = addresses.firstOrNull() ?: run {
+            onStartupFailure("No eligible local IPv4 address. Connect the TV to your home Wi-Fi or Ethernet.")
+            return null
+        }
+        val server = bind() ?: run {
+            onStartupFailure("Could not start the local setup server. Close and reopen this dialog.")
+            return null
+        }
         val token = randomToken()
         Thread {
             while (!server.isClosed) {
