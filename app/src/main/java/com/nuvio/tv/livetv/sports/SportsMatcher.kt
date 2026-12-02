@@ -482,13 +482,20 @@ internal class SportsMatcher(
             val anchors = if (numberedCard != null) t.anchorTokens() + setOf("ufc", "ppv") else t.anchorTokens()
             forNamed(tokenIndex, anchors, names) { ch, nn ->
                 if (!discEvent && ch.key in discNames) return@forNamed
+                val dedicated = DEDICATED_EVENT_WORDS.any { hasWord(nn, it) }
+                // Dedicated feeds can also carry replays or previews; never promote those by name.
+                if (dedicated && (SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nn, it) } ||
+                        FIGHT_STUDIO_WORDS.any { hasWord(nn, it) })) return@forNamed
                 val card = numberedCard ?: fightCards[ev.id]
                 if ((card != null || ev.id in fightCards) && (FIGHT_STUDIO_WORDS.any { hasWord(nn, it) } ||
                         SportsCatalog.NOT_LIVE_WORDS.any { hasWord(nn, it) })) return@forNamed
                 val namedCard = if (card == null) null else UFC_NUMBER.find(nn)?.groupValues?.get(1)
                 if (namedCard != null && namedCard != card) return@forNamed
                 if (namedCard != null) { add(ev.id, ch.key, 95, "Dedicated UFC event: $namedCard", null); byName++ }
-                else if (t.inName(nn)) { add(ev.id, ch.key, 95, "Channel name", null); byName++ }
+                else if (t.inName(nn)) {
+                    add(ev.id, ch.key, 95, if (dedicated) "Dedicated event name" else "Channel name", null)
+                    byName++
+                }
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
                 else if (ev.id in noStart) {
@@ -1609,6 +1616,7 @@ internal class SportsMatcher(
         private const val MINUTE = 60_000L
         private const val HOUR = 60 * MINUTE
         private val UFC_NUMBER = Regex("""\bufc\s+(\d{1,4})\b""")
+        private val DEDICATED_EVENT_WORDS = listOf("ppv", "pay per view", "live event", "event channel", "event feed")
         private val FIGHT_STUDIO_WORDS = listOf("weigh in", "weigh ins", "weighin", "countdown", "press conference")
         /** How far ahead games are looked for in your channels (most guides cover 2–3 days). */
         const val AHEAD_MS = 56 * HOUR
