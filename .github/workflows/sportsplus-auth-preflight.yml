@@ -22,6 +22,11 @@ jobs:
           if [[ -z "$KEY" ]]; then echo "::error::NUVIO_SUPABASE_ANON_KEY unavailable"; missing=1; fi
           test "$missing" -eq 0
           [[ "${URL%/}" == "https://bxhcyasrgohxwldyuvfn.supabase.co" ]] || { echo "::error::Unexpected backend URL"; exit 1; }
-          python3 -c 'import os,base64,json; k=os.environ["KEY"]; p=k.split(".")[1]; assert json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4)))["role"]=="anon", "Expected legacy anon key"' 
+          echo "::add-mask::$KEY"
+          if [[ "$KEY" == sb_publishable_* ]]; then
+            echo "Public publishable key format accepted"
+          else
+            python3 -c 'import os,base64,json; k=os.environ["KEY"]; p=k.split(".")[1]; assert json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4)))["role"]=="anon", "Expected legacy anon key"'
+          fi
           curl --silent --show-error --fail --connect-timeout 10 --max-time 30 -H "apikey: $KEY" "${URL%/}/auth/v1/settings" -o /dev/null
           echo "Authentication preflight PASSED"
