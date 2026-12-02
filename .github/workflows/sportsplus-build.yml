@@ -20,7 +20,7 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Configure existing Nuvio authentication
+      - name: Configure independent SportsPlus authentication
         env:
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_SUPABASE_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_SUPABASE_ANON_KEY }}
@@ -33,9 +33,14 @@ jobs:
             echo "SPORTSPLUS_AUTH_CONFIGURED=false" >> "$GITHUB_ENV"
             exit 0
           fi
+          if [[ "${NUVIO_SUPABASE_URL%/}" != "https://bxhcyasrgohxwldyuvfn.supabase.co" ]]; then
+            echo "::error::Unexpected SportsPlus authentication backend"
+            exit 1
+          fi
           echo "SPORTSPLUS_AUTH_CONFIGURED=true" >> "$GITHUB_ENV"
           umask 077
           printf 'NUVIO_SUPABASE_URL=%s\nNUVIO_SUPABASE_ANON_KEY=%s\nNUVIO_SUPABASE_FALLBACK_URL=%s\n' "$NUVIO_SUPABASE_URL" "$NUVIO_SUPABASE_ANON_KEY" "$NUVIO_SUPABASE_FALLBACK_URL" >> local.properties
+          printf 'TV_LOGIN_WEB_BASE_URL=https://nuvio-sportsplus-auth.vercel.app/pair\n' >> local.properties
       - name: Android native tools
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;29.0.14206865"
