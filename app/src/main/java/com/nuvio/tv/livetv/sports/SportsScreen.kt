@@ -1948,8 +1948,21 @@ private fun GamePage(
     var manuallyChecked by remember(ev.id) { mutableStateOf(false) }
     val showChecks = settings.autoCheckChannels || manuallyChecked
     // Each actual provider/copy is playable. Verified working sources lead, unavailable ones trail.
-    val displayRows = remember(shownRows, showChecks, settings.bestChannelFirst, channelChecks, channelSort) {
-        sportsGameChannelRows(shownRows, channelChecks, showChecks, settings.bestChannelFirst, channelSort)
+    val reliability by viewModel.reliability.collectAsStateWithLifecycle()
+    val displayRows = remember(shownRows, showChecks, settings.bestChannelFirst, channelChecks, channelSort, reliability) {
+        val ordered = sportsGameChannelRows(shownRows, channelChecks, showChecks, settings.bestChannelFirst, channelSort)
+        if (!settings.bestChannelFirst || channelSort.enabled) ordered else {
+            val nowMs = System.currentTimeMillis()
+            ordered.sortedWith(compareByDescending<List<ChannelMatch>> { row ->
+                if (row.first().score >= 140) 3 else when (channelChecks[row.first().channel.key]?.status?.takeIf { showChecks }) {
+                    com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.WORKING -> 2
+                    com.nuvio.tv.livetv.sports.probe.SportsProbeStatus.UNAVAILABLE -> 0
+                    else -> 1
+                }
+            }.thenByDescending { row ->
+                if (row.first().score >= 140) 0.5 else reliability[row.first().channel.key]?.score(nowMs) ?: 0.5
+            })
+        }
     }
     // BEST: the working channel with the biggest, smoothest picture, when the list's channels differ.
     val bestKey = remember(displayRows, channelChecks, showChecks) {
