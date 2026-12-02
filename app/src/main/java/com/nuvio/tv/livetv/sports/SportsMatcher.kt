@@ -1974,22 +1974,25 @@ internal class SportsMatcher(
             quality: (ChannelMatch) -> SportsReportedQuality,
         ): List<ChannelMatch> {
             fun band(score: Int) = when {
-                score >= 150 -> 3
+                score >= 140 -> 4
+                score >= 95 -> 3
                 score >= 80 -> 2
                 score >= 55 -> 1
                 else -> 0
             }
-            // Your own picks first; then your groups and region; then how sure and how good.
+            // Best-first mode favours manual picks and strong event evidence over regional guesses.
+            // The alternative mode retains the user's existing group-first ordering.
             return if (bestFirst) list.sortedWith(
-                compareByDescending<ChannelMatch> { if (band(it.score) == 3) 1 else 0 }
+                compareByDescending<ChannelMatch> { band(it.score) }
+                    .thenByDescending { if (it.score >= 140) it.score else 0 }
                     .thenByDescending { rank(it.channel) }
-                    .thenByDescending { band(it.score) }
                     .thenByDescending { quality(it).height }
                     .thenByDescending { quality(it).frameRate }
                     .thenByDescending { it.score }
                     .thenBy { it.channel.name.length }
+                    .thenBy { it.channel.key }
             ) else list.sortedWith(
-                compareByDescending<ChannelMatch> { if (band(it.score) == 3) 1 else 0 }
+                compareByDescending<ChannelMatch> { if (it.score >= 150) 1 else 0 }
                     .thenByDescending { rank(it.channel) }
                     .thenByDescending { it.score }
                     .thenBy { it.channel.number }
