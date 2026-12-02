@@ -557,6 +557,27 @@ class AuthManager @Inject constructor(
         traceId: Long? = null,
         diagnostics: AuthDiagnosticsSession? = null
     ): Result<DeviceLoginStartResult> {
+        // SportsPlus uses the independently verified TV pairing RPC.
+        // Preserve the upstream device-login flow for other configured servers.
+        if (serverConfiguration.backendUrl.trimEnd('/') == "https://bxhcyasrgohxwldyuvfn.supabase.co") {
+            return startTvLoginSession(
+                deviceNonce = deviceNonce,
+                deviceName = deviceName,
+                redirectBaseUrl = "https://nuvio-sportsplus-auth.vercel.app/pair",
+                traceId = traceId,
+                diagnostics = diagnostics
+            ).map { legacy ->
+                DeviceLoginStartResult(
+                    deviceCode = legacy.code,
+                    userCode = legacy.code,
+                    verificationUri = legacy.webUrl,
+                    verificationUriComplete = legacy.webUrl,
+                    expiresAt = legacy.expiresAt,
+                    pollIntervalSeconds = legacy.pollIntervalSeconds,
+                    legacy = true
+                )
+            }
+        }
         val startedAtMs = SystemClock.elapsedRealtime()
         val trace = qrTrace(traceId)
         return try {
