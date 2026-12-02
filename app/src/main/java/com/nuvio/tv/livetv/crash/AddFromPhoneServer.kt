@@ -179,7 +179,7 @@ object AddFromPhoneServer {
         val stalker: com.nuvio.stalker.StalkerConfig? = null
     )
 
-    class Handle(val url: String, private val socket: ServerSocket) {
+    class Handle(val url: String, private val socket: ServerSocket, val alternativeUrls: List<String> = emptyList()) {
         fun stop() { runCatching { socket.close() } }
     }
 
@@ -193,7 +193,8 @@ object AddFromPhoneServer {
         logo: () -> ByteArray?,
         onEntry: (Entry) -> String
     ): Handle? {
-        val ip = localAddress() ?: return null
+        val addresses = localAddresses()
+        val ip = addresses.firstOrNull() ?: return null
         val server = bind() ?: return null
         val token = randomToken()
         Thread {
@@ -202,7 +203,8 @@ object AddFromPhoneServer {
                 Thread { serve(client, token, texts, accent, logo, onEntry) }.apply { isDaemon = true; start() }
             }
         }.apply { isDaemon = true; name = "add-from-phone"; start() }
-        return Handle("http://$ip:${server.localPort}/$token", server)
+        return Handle("http://$ip:${server.localPort}/$token", server,
+            addresses.drop(1).map { "http://$it:${server.localPort}/$token" })
     }
 
     private fun bind(): ServerSocket? {
@@ -219,7 +221,7 @@ object AddFromPhoneServer {
         return (1..8).map { chars[r.nextInt(chars.length)] }.joinToString("")
     }
 
-    private fun localAddress(): String? = runCatching {
+    private fun localAddresses(): List<String> = runCatching {
         val found = NetworkInterface.getNetworkInterfaces().toList()
             .filter { it.isUp && !it.isLoopback }
             .flatMap { nif -> nif.inetAddresses.toList().filter { it is Inet4Address && it.isSiteLocalAddress }.map { nif.name to it.hostAddress } }
@@ -228,9 +230,9 @@ object AddFromPhoneServer {
             val n = name.lowercase()
             listOf("tun", "tap", "wg", "ppp", "docker", "veth", "p2p", "rmnet", "dummy", "virbr").any { n.startsWith(it) }
         }
-        (lan.firstOrNull { it.first.startsWith("wlan") || it.first.startsWith("eth") }
-            ?: lan.firstOrNull())?.second
-    }.getOrNull()
+        lan.sortedBy { if (it.first.startsWith("wlan") || it.first.startsWith("eth")) 0 else 1 }
+            .mapNotNull { it.second }.distinct()
+    }.getOrDefault(emptyList())
 
     /** One line of the request head, read byte by byte (the body that follows is read as bytes). */
     private fun readLine(input: InputStream): String? {
