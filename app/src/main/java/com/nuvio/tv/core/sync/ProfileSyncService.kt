@@ -100,6 +100,9 @@ class ProfileSyncService @Inject constructor(
     suspend fun pullFromRemote(force: Boolean = false): Result<List<UserProfile>> = withContext(Dispatchers.IO) {
         pullMutex.withLock {
             val userId = (authManager.authState.value as? AuthState.FullAccount)?.userId
+            if (userId == null) {
+                return@withLock Result.failure(IllegalStateException("Sign in before synchronising profiles"))
+            }
             val now = SystemClock.elapsedRealtime()
             if (!force && userId != null && pullFreshness.isRecent(userId, now)) {
                 return@withLock Result.success(lastPulledProfiles)
@@ -126,6 +129,9 @@ class ProfileSyncService @Inject constructor(
                     )
                 }
 
+                check((authManager.authState.value as? AuthState.FullAccount)?.userId == userId) {
+                    "Account changed during profile synchronisation"
+                }
                 if (profiles.isNotEmpty()) {
                     profileManager.replaceAllProfiles(profiles)
                     Log.d(TAG, "Merged ${profiles.size} remote profiles into local store")
