@@ -1,28 +1,49 @@
 name: Publish verified SportsPlus APK
 on:
-  push:
+  workflow_run:
+    workflows: ["SportsPlus verification"]
+    types: [completed]
     branches: [sportsplus-development]
-    paths: ['.github/workflows/sportsplus-publish.yml']
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful verification run ID
+        required: true
+        default: "46975614861"
 permissions:
   contents: write
   actions: read
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: 5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11
+      - name: Validate exact verification run
+        id: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.conclusion == "success" and .status == "completed" and .head_branch == "sportsplus-development" and .path == ".github/workflows/sportsplus-build.yml" and .head_repository.full_name == $repo' <<< "$run" >/dev/null
+          sha=$(jq -r .head_sha <<< "$run")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
-          name: sportsplus-verification
-          run-id: 46790698296
+          name: sportsplus-development-auth-true
+          run-id: ${{ steps.verified.outputs.run_id }}
           github-token: ${{ github.token }}
           path: verified
       - name: Publish single verified APK
         env:
           GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.verified.outputs.run_id }}
+          SOURCE_SHA: ${{ steps.verified.outputs.sha }}
         shell: bash
         run: |
           set -euo pipefail
@@ -30,4 +51,4 @@ jobs:
           test "${#apks[@]}" -eq 1
           cp "${apks[0]}" NuvioSportsPlus-test.apk
           sha256sum NuvioSportsPlus-test.apk > NuvioSportsPlus-test.apk.sha256
-          gh release create sportsplus-test-1 NuvioSportsPlus-test.apk NuvioSportsPlus-test.apk.sha256 --target 5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11 --prerelease --title "NuvioSportsPlus — first test build" --notes "Verified build from run 46790698296. Debug-signed isolated test app; device playback not yet verified. Based on NuvioPlusIPTV (GPL-3.0). Source: https://github.com/EkoFire4/NuvioSportsPlus/tree/5f050bdf1dd69da879bb5f23f39dfa7f4b6fdb11"
+          gh release create "sportsplus-test-$RUN_ID" NuvioSportsPlus-test.apk NuvioSportsPlus-test.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$SOURCE_SHA" --prerelease --title "NuvioSportsPlus — verified test $RUN_ID" --notes "Verified build from run $RUN_ID. Debug-signed isolated test app; device playback not yet verified. Based on NuvioPlusIPTV (GPL-3.0). Source: https://github.com/$GITHUB_REPOSITORY/tree/$SOURCE_SHA"
