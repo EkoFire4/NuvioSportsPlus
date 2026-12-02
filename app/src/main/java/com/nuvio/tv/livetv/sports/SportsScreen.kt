@@ -1432,8 +1432,19 @@ private fun GameList(
                 }
             }
         }
+        // Prefer events with matched sources, without hiding unmatched fixtures.
+        fun hasSource(ev: SportsEvent) = matches[ev.id].orEmpty().isNotEmpty()
         val featured = (sections.live.ifEmpty { sections.upcoming })
-            .maxByOrNull { ev -> (if (isMine(ev, follows)) 1000 else 0) + matches[ev.id].orEmpty().size.coerceAtMost(100) }
+            .sortedWith(compareByDescending<SportsEvent> { hasSource(it) }
+                .thenByDescending { isMine(it, follows) }
+                .thenBy { it.startMs }
+                .thenByDescending { matches[it.id].orEmpty().size }
+                .thenBy { it.id })
+            .firstOrNull()
+        val rankedLive = sections.live.sortedWith(
+            compareByDescending<SportsEvent> { hasSource(it) }
+                .thenByDescending { isMine(it, follows) }
+        )
         if (featured != null) {
             item(key = "sportsplus_featured_label") {
                 SectionHeader("SPORTSPLUS  •  MATCH CENTRE", live = featured in sections.live, bottom = 0.dp)
@@ -1461,8 +1472,8 @@ private fun GameList(
             }
         }
         if (sections.live.isNotEmpty()) {
-            item(key = "live_label") { SectionHeader("LIVE NOW", live = true, count = sections.live.size, bottom = 0.dp) }
-            cardRows("live_", sections.live)
+            item(key = "live_label") { SectionHeader("LIVE MATCHES", live = true, count = sections.live.size, bottom = 0.dp) }
+            cardRows("live_", rankedLive)
         }
         if (sections.upcoming.isNotEmpty()) {
             // A league's week: a heading per day ("SATURDAY 24 OCT"); a day: one heading.
