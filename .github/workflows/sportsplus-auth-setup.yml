@@ -5,6 +5,7 @@ permissions: {}
 jobs:
   configure:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - name: Disable and verify JWT gateway setting
         env:
@@ -13,11 +14,11 @@ jobs:
           set -euo pipefail
           test -n "$SUPABASE_ACCESS_TOKEN"
           endpoint="https://api.supabase.com/v1/projects/bxhcyasrgohxwldyuvfn/functions/tv-logins-exchange"
-          curl --silent --show-error --fail --request PATCH "$endpoint" \
+          curl --connect-timeout 10 --max-time 30 --silent --show-error --fail --request PATCH "$endpoint" \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             --header "Content-Type: application/json" \
             --data '{"verify_jwt":false}' --output /tmp/update.json
-          curl --silent --show-error --fail "$endpoint" \
+          curl --connect-timeout 10 --max-time 30 --silent --show-error --fail "$endpoint" \
             --header "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
             --output /tmp/verify.json
           jq -e '.verify_jwt == false' /tmp/verify.json >/dev/null
