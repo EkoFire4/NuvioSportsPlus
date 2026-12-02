@@ -47,21 +47,47 @@ class SportsViewModel @Inject constructor(
     private val _reliability = MutableStateFlow<Map<String, com.nuvio.tv.livetv.sports.probe.SportsReliability>>(emptyMap())
     internal val reliability = _reliability.asStateFlow()
 
+    private var lastReliabilityPrune = 0L
+    private fun pruneReliability() {
+        val now = System.currentTimeMillis()
+        if (now - lastReliabilityPrune < 60_000L) return
+        lastReliabilityPrune = now
+        val cutoff = now - 56L * 86_400_000L
+        val entries = reliabilityPrefs.all
+        val keep = entries.mapNotNull { (key, value) ->
+            val at = (value as? String)?.substringAfterLast(',')?.toLongOrNull()
+            if (at != null && at in cutoff..now) key to at else null
+        }.sortedByDescending { it.second }.take(3000).map { it.first }.toSet()
+        val editor = reliabilityPrefs.edit()
+        entries.keys.filterNot { it in keep }.forEach { editor.remove(it) }
+        editor.apply()
+        _reliability.value = _reliability.value.filterValues { it.lastCheckedAtMs in cutoff..now }
+    }
+
     private fun recordReliability(results: Map<String, com.nuvio.tv.livetv.sports.probe.SportsProbeResult>) {
         val next = _reliability.value.toMutableMap()
+        val editor = reliabilityPrefs.edit()
+        var changed = false
         results.forEach { (key, result) ->
             val previous = next[key] ?: readReliability(key)
             val observed = previous.observe(result)
             if (observed.lastCheckedAtMs > 0L) next[key] = observed
-            if (observed != previous) reliabilityPrefs.edit().putString(reliabilityKey(key),
-                "${observed.successes},${observed.failures},${observed.lastCheckedAtMs}").apply()
+            if (observed != previous) {
+                editor.putString(reliabilityKey(key), "${observed.successes},${observed.failures},${observed.lastCheckedAtMs}")
+                changed = true
+            }
         }
         _reliability.value = next.entries.sortedByDescending { it.value.lastCheckedAtMs }
             .take(3000).associate { it.key to it.value }
+        if (changed) editor.apply()
+        pruneReliability()
     }
     private fun readReliability(key: String): com.nuvio.tv.livetv.sports.probe.SportsReliability = runCatching {
         val parts = reliabilityPrefs.getString(reliabilityKey(key), null)?.split(",") ?: return@runCatching com.nuvio.tv.livetv.sports.probe.SportsReliability()
-        com.nuvio.tv.livetv.sports.probe.SportsReliability(parts[0].toDouble(), parts[1].toDouble(), parts[2].toLong())
+        val saved = com.nuvio.tv.livetv.sports.probe.SportsReliability(parts[0].toDouble(), parts[1].toDouble(), parts[2].toLong())
+        val now = System.currentTimeMillis()
+        require(saved.successes in 0.0..30.0 && saved.failures in 0.0..30.0 && saved.lastCheckedAtMs in (now - 56L * 86_400_000L)..now)
+        saved
     }.getOrDefault(com.nuvio.tv.livetv.sports.probe.SportsReliability())
 
     internal val probeBlockedByPlayback get() = channelProbeHost.blockedByPlayback
