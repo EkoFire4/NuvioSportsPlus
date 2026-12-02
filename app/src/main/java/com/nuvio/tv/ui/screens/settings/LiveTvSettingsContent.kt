@@ -3334,7 +3334,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                     androidx.compose.foundation.Image(
                         bitmap = it.asImageBitmap(),
                         contentDescription = context.getString(R.string.iptv_settings_qr_code),
-                        modifier = Modifier.size(196.dp),
+                        modifier = Modifier.size(220.dp),
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit
                     )
                 }
@@ -3349,7 +3349,7 @@ private fun AddFromPhoneDialog(viewModel: LiveTvSettingsViewModel, onDismiss: ()
                     )
                     handle?.url?.let {
                         Text(
-                            text = context.getString(R.string.iptv_settings_phone_address, it.removePrefix("http://")),
+                            text = context.getString(R.string.iptv_settings_phone_address, it),
                             style = MaterialTheme.typography.bodySmall,
                             color = NuvioTheme.colors.TextPrimary
                         )
