@@ -157,7 +157,13 @@ class AddonManagerViewModel @Inject constructor(
     }
 
     fun installAddon() {
+        if (isReadOnly || uiState.value.isInstalling) return
         val rawUrl = uiState.value.installUrl.trim()
+        val entries = rawUrl.split(Regex("\\s+")).filter { it.isNotBlank() }
+        if (entries.size > 1) {
+            importAddonUrls(entries)
+            return
+        }
         if (rawUrl.isBlank()) {
             val message = context.getString(R.string.addon_error_invalid_url)
             _uiState.update {
@@ -221,6 +227,47 @@ class AddonManagerViewModel @Inject constructor(
                 NetworkResult.Loading -> {
                     _uiState.update { it.copy(isInstalling = true) }
                 }
+            }
+        }
+    }
+
+    // Import sequentially so each tracking addon retains its own consent prompt.
+    private fun importAddonUrls(entries: List<String>) {
+        val urls = entries.mapNotNull(::normalizeAddonUrl).distinct()
+        if (entries.size > 100 || urls.isEmpty()) {
+            _uiState.update { it.copy(transientMessage = "Enter up to 100 addon URLs", transientMessageIsError = true) }
+            return
+        }
+        val profile = profileManager.activeProfileId.value
+        _uiState.update { it.copy(isInstalling = true, error = null, transientMessage = null) }
+        viewModelScope.launch {
+            var added = 0
+            var skipped = 0
+            var failed = entries.count { normalizeAddonUrl(it) == null }
+            try {
+                for (url in urls) {
+                    if (profileManager.activeProfileId.value != profile || isReadOnly) break
+                    if (uiState.value.installedAddons.any { it.baseUrl.trimEnd('/') == url }) {
+                        skipped++
+                        continue
+                    }
+                    when (val result = addonRepository.fetchAddon(url)) {
+                        is NetworkResult.Success -> {
+                            if (profileManager.activeProfileId.value != profile || isReadOnly) break
+                            if (result.data.isTrackingAddon) {
+                                if (trackingAddonConsentController.request(url, result.data).await()) added++ else skipped++
+                            } else {
+                                addonRepository.addAddon(url)
+                                added++
+                            }
+                        }
+                        else -> failed++
+                    }
+                }
+            } finally {
+                _uiState.update { it.copy(isInstalling = false,
+                    transientMessage = "Import: $added added, $skipped skipped, $failed failed",
+                    transientMessageIsError = failed > 0) }
             }
         }
     }
