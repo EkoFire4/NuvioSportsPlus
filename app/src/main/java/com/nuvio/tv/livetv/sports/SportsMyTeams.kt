@@ -180,6 +180,9 @@ internal fun MyTeamsRows(
     // The top half follows the card you're on: the big card shows the highlighted row game (the
     // next big game again when the highlight goes back up to it), the table beside it its league.
     var previewId by remember { mutableStateOf<String?>(null) }
+    var selectedTeamKey by remember { mutableStateOf<String?>(null) }
+    val selectedTeamRow = dashboardRows.firstOrNull { it.team?.key == selectedTeamKey }
+    androidx.activity.compose.BackHandler(enabled = selectedTeamRow != null) { selectedTeamKey = null }
     val preview = remember(dashboardRows, previewId) {
         previewId?.let { id -> dashboardRows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
     }
@@ -334,7 +337,7 @@ internal fun MyTeamsRows(
                 contentPadding = PaddingValues(bottom = 160.dp)
             ) {
                 val teamRows = dashboardRows.filter { it.team != null }.distinctBy { it.team?.key }
-                if (teamRows.isNotEmpty()) {
+                if (teamRows.isNotEmpty() && selectedTeamRow == null) {
                     item(key = "sportsplus-team-shortcuts") {
                         Column {
                             LiveText("YOUR TEAMS", color = Color(0xFFB9F54A), size = 16.sp, weight = FontWeight.Black)
@@ -348,10 +351,7 @@ internal fun MyTeamsRows(
                                             .sportsFrame(focused, accent = Color(0xFFB9F54A))
                                             .onFocusChanged { focused = it.isFocused }
                                             .clickable {
-                                                val event = teamRow.events.firstOrNull { it.state == GameState.LIVE }
-                                                    ?: teamRow.events.firstOrNull { it.state == GameState.PRE }
-                                                    ?: teamRow.events.lastOrNull()
-                                                if (event != null) onOpen(event) else onPick()
+                                                selectedTeamKey = t.key
                                             }.padding(8.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         verticalArrangement = Arrangement.Center
@@ -367,7 +367,22 @@ internal fun MyTeamsRows(
                         }
                     }
                 }
-                items(dashboardRows, key = { it.key }) { row ->
+                if (selectedTeamRow != null) {
+                    item(key = "sportsplus-team-hub") {
+                        val t = selectedTeamRow.team!!
+                        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            TeamLogo(TeamInfo(t.leagueId, t.teamId, t.name, t.name, t.abbr, null, t.color, null, t.logo), 72.dp)
+                            Column(Modifier.weight(1f)) {
+                                LiveText("TEAM CENTRE", color = Color(0xFFB9F54A), size = 12.sp)
+                                LiveText(t.name, size = 24.sp, weight = FontWeight.Bold)
+                                LiveText(places[t.key].orEmpty(), size = 12.sp)
+                            }
+                            SportsAction("All teams", onClick = { selectedTeamKey = null })
+                        }
+                    }
+                }
+                items(if (selectedTeamRow != null) listOf(selectedTeamRow) else dashboardRows, key = { it.key }) { row ->
                     Column {
                         RowHeader(row, follows, row.team?.let { places[it.key] })
                         if (row.events.isEmpty()) {
