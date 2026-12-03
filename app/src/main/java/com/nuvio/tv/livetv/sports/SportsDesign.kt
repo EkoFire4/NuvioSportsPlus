@@ -76,6 +76,7 @@ import com.nuvio.tv.livetv.sports.probe.SportsProbeResult
 import com.nuvio.tv.livetv.sports.probe.SportsProbeStatusLine
 import com.nuvio.tv.livetv.sports.probe.sportsRowQuality
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.SportsPlusPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -91,17 +92,17 @@ internal object SportsLook {
     // Translucent and a shade lighter (not flat near-black), so cards read as glass over the
     // hub's own background, matching the full-screen player's bar and gear panel. Alpha alone
     // barely shows against a background this close in tone, so the edge is bumped up too.
-    val Card = Color(0xAD1E212C)
-    val CardRaised = Color(0xB8282C3A)
+    val Card = SportsPlusPalette.Surface.copy(alpha = 0.92f)
+    val CardRaised = SportsPlusPalette.Surface
     val Border = Color.White.copy(alpha = 0.20f)
     val Divider = Color.White.copy(alpha = 0.08f)
     val Dim = Color(0xFF8B90A0)
     val Faint = Color(0xFF5D6170)
     val Live = Color(0xFFE53935)
     val Flash = Color(0xFFFFD54A)
-    val Ink = Color(0xFF0B0C10)
-    val Shape = RoundedCornerShape(14.dp)
-    val SmallShape = RoundedCornerShape(10.dp)
+    val Ink = SportsPlusPalette.Midnight
+    val Shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
+    val SmallShape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
 
     /** Scores with every digit the same width, so 9 → 10 doesn't shift the row. */
     val ScoreStyle = TextStyle(fontFeatureSettings = "tnum", fontWeight = FontWeight.Black)
