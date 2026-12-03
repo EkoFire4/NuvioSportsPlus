@@ -3886,6 +3886,20 @@ private fun GroupSearchButton(modifier: Modifier, onFocusChange: (Boolean) -> Un
 }
 
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+private fun sportsPlusGroupCategory(title: String): String? {
+    val words = title.lowercase(java.util.Locale.ROOT).split(Regex("[^a-z0-9]+")).toSet()
+    return when {
+        words.any { it in setOf("sport", "sports", "football", "soccer", "cricket", "rugby", "motorsport") } -> "SPORT"
+        "news" in words -> "NEWS"
+        words.any { it in setOf("kids", "children", "cartoons") } -> "KIDS"
+        words.any { it in setOf("movie", "movies", "cinema", "films") } -> "FILM"
+        "music" in words -> "MUSIC"
+        words.any { it in setOf("documentary", "documentaries") } -> "DOC"
+        "entertainment" in words -> "ENT"
+        else -> null
+    }
+}
+
 @Composable
 private fun GroupItem(
     tileHeight: Dp = 32.dp,
@@ -3953,6 +3967,11 @@ private fun GroupItem(
             weight = if (selected || group.id == ChannelGroup.FAVORITES || group.id == ChannelGroup.RECENT) FontWeight.SemiBold else FontWeight.Normal,
             marquee = focused
         )
+        val category = if (!group.special && !group.locked && !moving && visible == null) sportsPlusGroupCategory(group.title) else null
+        if (category != null) {
+            LiveText(category, color = focusedSecondaryTextColor(focused), size = gsp(9f), weight = FontWeight.Medium)
+            Spacer(Modifier.width(6.dp))
+        }
         if (visible != null) {
             Icon(
                 imageVector = if (visible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
