@@ -5,6 +5,8 @@ import android.view.View
 import com.nuvio.tv.R
 import java.io.InputStream
 import java.net.Inet4Address
+import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.NetworkInterface
 import java.net.ServerSocket
 import java.net.Socket
@@ -216,16 +218,29 @@ object AddFromPhoneServer {
 
     private fun bind(): ServerSocket? {
         for (port in 8686..8695) {
-            val s = runCatching { ServerSocket(port) }.getOrNull()
+            val s = bindIpv4(port)
             if (s != null) return s
         }
-        return runCatching { ServerSocket(0) }.getOrNull()
+        return bindIpv4(0)
+    }
+
+    // Explicit IPv4 binding matches the IPv4 URLs shown on the TV.
+    private fun bindIpv4(port: Int): ServerSocket? {
+        val socket = runCatching { ServerSocket() }.getOrNull() ?: return null
+        return try {
+            socket.reuseAddress = true
+            socket.bind(InetSocketAddress(InetAddress.getByName("0.0.0.0"), port), 16)
+            socket
+        } catch (e: Exception) {
+            runCatching { socket.close() }
+            null
+        }
     }
 
     private fun randomToken(): String {
         val chars = "abcdefghjkmnpqrstuvwxyz23456789"
         val r = java.security.SecureRandom()
-        return (1..8).map { chars[r.nextInt(chars.length)] }.joinToString("")
+        return (1..24).map { chars[r.nextInt(chars.length)] }.joinToString("")
     }
 
     private fun localAddresses(): List<String> = runCatching {
@@ -323,6 +338,10 @@ object AddFromPhoneServer {
                             val n = input.read(bytes, read, length - read)
                             if (n < 0) break
                             read += n
+                        }
+                        if (read != length) {
+                            send("400 Bad Request", "application/json", json(false, texts.nothingToSend))
+                            return@use
                         }
                         val form = parseForm(String(bytes, 0, read, Charsets.UTF_8))
                         val (entry, problem) = validate(form, texts)
