@@ -586,7 +586,8 @@ fun AddonManagerScreen(
                                                             keyboardController?.hide()
                                                         }
                                                     },
-                                                singleLine = true,
+                                                singleLine = false,
+                                                maxLines = 4,
                                                 keyboardOptions = KeyboardOptions(
                                                     keyboardType = KeyboardType.Uri,
                                                     imeAction = ImeAction.Done
@@ -607,7 +608,7 @@ fun AddonManagerScreen(
                                                 decorationBox = { innerTextField ->
                                                     if (uiState.installUrl.isEmpty()) {
                                                         Text(
-                                                            text = stringResource(R.string.addon_install_placeholder),
+                                                            text = "Paste one or more addon manifest URLs",
                                                             style = MaterialTheme.typography.bodyMedium,
                                                             color = NuvioTheme.colors.TextTertiary
                                                         )
