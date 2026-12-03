@@ -254,7 +254,7 @@ internal fun MyTeamsRows(
         header()
         // 12dp under the top bar, the same as every Sports page (the bar keeps 2dp of its own).
         Spacer(Modifier.height(SportsSpace.RowGap + SportsSpace.RowPad))
-        Row(Modifier.fillMaxWidth().height(TOP_HEIGHT)) {
+        Row(Modifier.fillMaxWidth().height(if (!loading && !showVideo && hero != null) 300.dp else TOP_HEIGHT)) {
             if (loading) {
                 Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) {
                     com.nuvio.tv.livetv.ui.LoadingSpinner()
@@ -278,32 +278,26 @@ internal fun MyTeamsRows(
                     }
                 }
             } else if (hero != null && shownEv != null) {
-                val previewing = preview != null
-                HeroCard(
+                SportsPlusHero(
                     ev = shownEv,
-                    index = if (previewing) 0 else heroAt,
-                    count = if (previewing) 1 else heroes.size,
-                    follows = follows,
                     now = now,
                     use24h = use24h,
                     hideScores = settings.hideScores,
-                    channel = channelOf(shownEv),
+                    sources = matches[shownEv.id].orEmpty().size,
                     playing = playing(shownEv),
-                    reminded = follows.reminders.any { it.eventId == shownEv.id },
-                    modifier = Modifier.weight(1.25f).fillMaxHeight().focusRequester(heroReq)
-                        .onFocusChanged { heroFocused = it.isFocused; if (it.isFocused) { previewId = null; onFocusKey("hero") } },
-                    // Round and round: past the last game back to the first (and left from the first to the last).
-                    onStep = { d -> heroIndex = Math.floorMod(heroAt + d, heroes.size) },
+                    modifier = Modifier.weight(1f).fillMaxHeight().focusRequester(heroReq)
+                        .onFocusChanged { heroFocused = it.isFocused; if (it.isFocused) { previewId = null; onFocusKey("hero") } }
+                        .onPreviewKeyEvent { e ->
+                            if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || heroes.size <= 1) return@onPreviewKeyEvent false
+                            when (e.key) {
+                                androidx.compose.ui.input.key.Key.DirectionLeft -> { heroIndex = Math.floorMod(heroAt - 1, heroes.size); true }
+                                androidx.compose.ui.input.key.Key.DirectionRight -> { heroIndex = Math.floorMod(heroAt + 1, heroes.size); true }
+                                else -> false
+                            }
+                        },
                     onClick = { onOpen(hero) },
                     onLongClick = { onQuickWatch(hero) }
                 )
-                viewModel?.let { vm ->
-                    Spacer(Modifier.width(16.dp))
-                    GameTablePanel(
-                        shownEv, matches[shownEv.id].orEmpty(), settings, vm, Modifier.weight(1f).fillMaxHeight(),
-                        rowH = 20.dp, channelsWhenHidden = true, now = now, use24h = use24h
-                    )
-                }
             } else {
                 Column(
                     Modifier.weight(1f).fillMaxHeight().sportsFrame(false, accent = NuvioTheme.colors.Secondary).padding(18.dp),
