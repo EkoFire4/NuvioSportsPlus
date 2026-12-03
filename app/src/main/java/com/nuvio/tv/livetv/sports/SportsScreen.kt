@@ -1493,10 +1493,11 @@ private fun GameList(
             item(key = "sportsplus_event_rail") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
                     items(featuredRail, key = { it.id }) { ev ->
-                        GameCard(
-                            ev = ev, follows = follows, now = now, use24h = use24h,
+                        SportsPlusHero(
+                            ev = ev, now = now, use24h = use24h,
+                            sources = matches[ev.id].orEmpty().size,
                             hideScores = settings.hideScores, playing = playing(ev),
-                            modifier = Modifier.width(340.dp).focusRequester(requesterFor(ev.id)),
+                            modifier = Modifier.width(440.dp),
                             onClick = { onOpen(ev) },
                             onLongClick = { onQuickWatch(ev) }
                         )
