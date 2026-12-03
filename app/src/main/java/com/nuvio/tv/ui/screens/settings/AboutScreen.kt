@@ -3,6 +3,7 @@
 package com.nuvio.tv.ui.screens.settings
 
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.SportsPlusPalette
 
 import android.content.Intent
 import android.net.Uri
@@ -119,13 +120,14 @@ fun AboutSettingsContent(
                         CompositionLocalProvider(LocalBringIntoViewSpec provides defaultBringIntoViewSpec) {
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
 
-                            MemberBrandWordmark(
-                                height = 40.dp,
-                                contentDescription = stringResource(R.string.cd_nuvio_logo)
+                            Text(
+                                text = "NUVIOSPORTSPLUS",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = SportsPlusPalette.Lime
                             )
 
                             Text(
-                                text = stringResource(R.string.about_made_with_love),
+                                text = "Sports-first entertainment · Android TV & Fire TV",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NuvioTheme.colors.TextSecondary,
                                 textAlign = TextAlign.Center
