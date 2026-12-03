@@ -212,7 +212,20 @@ internal fun LeagueNetworksPage(
     // What's on now / next, for the channel each tile plays (a few times an hour is plenty).
     val leadKeys = remember(tiles) { tiles.mapNotNull { it.lead?.key }.toSet() }
     var guide by remember { mutableStateOf<Map<String, Pair<EpgProgram?, EpgProgram?>>>(emptyMap()) }
-    LaunchedEffect(leadKeys, now / 300_000L) { guide = viewModel.repo.nowAndNext(leadKeys) }
+    LaunchedEffect(leadKeys, now / 300_000L) {
+        if (leadKeys.isEmpty()) {
+            guide = emptyMap()
+        } else {
+            try {
+                guide = viewModel.repo.nowAndNext(leadKeys)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                android.util.Log.w("SportsPlusNetworks", "Unable to load network guide", failure)
+                guide = emptyMap()
+            }
+        }
+    }
 
     // A tile's menu, the pick-by-hand list for a sport with nothing found, and the channel picker.
     var menuFor by remember { mutableStateOf<NetworkTile?>(null) }
@@ -221,7 +234,7 @@ internal fun LeagueNetworksPage(
 
     val context = androidx.compose.ui.platform.LocalContext.current
     val favouritePrefs = remember(context) { context.getSharedPreferences("sportsplus_network_favourites", android.content.Context.MODE_PRIVATE) }
-    var favourites by remember(favouritePrefs) { mutableStateOf(favouritePrefs.getStringSet("ids", emptySet())?.toSet().orEmpty()) }
+    var favourites by remember(favouritePrefs) { mutableStateOf(runCatching { favouritePrefs.getStringSet("ids", emptySet())?.toSet().orEmpty() }.getOrDefault(emptySet())) }
     menuFor?.let { t ->
         NetworkMenu(t, viewModel, onWatchFull = onWatchFull, onDismiss = { menuFor = null },
             favourite = t.network.id in favourites,
