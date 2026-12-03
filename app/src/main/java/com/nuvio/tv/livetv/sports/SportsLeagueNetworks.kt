@@ -78,6 +78,20 @@ internal class NetworkTile(
 internal object LeagueNetworks {
     /** In page order: sports in this order, a sport's networks in this order. */
     val all: List<LeagueNetwork> = listOf(
+        LeagueNetwork("sky-main", "UK SPORTS", "Sky Sports Main Event", "SKY", 0xFF174B9A, listOf("sky sports main event")),
+        LeagueNetwork("sky-premier", "UK SPORTS", "Sky Sports Premier League", "SKY", 0xFF174B9A, listOf("sky sports premier league")),
+        LeagueNetwork("sky-football", "UK SPORTS", "Sky Sports Football", "SKY", 0xFF174B9A, listOf("sky sports football")),
+        LeagueNetwork("sky-f1", "MOTORSPORT", "Sky Sports F1", "F1", 0xFF174B9A, listOf("sky sports f1", "sky sports formula 1")),
+        LeagueNetwork("sky-cricket", "CRICKET", "Sky Sports Cricket", "SKY", 0xFF174B9A, listOf("sky sports cricket")),
+        LeagueNetwork("tnt1", "UK SPORTS", "TNT Sports 1", "TNT", 0xFF592A86, listOf("tnt sports 1")),
+        LeagueNetwork("tnt2", "UK SPORTS", "TNT Sports 2", "TNT", 0xFF592A86, listOf("tnt sports 2")),
+        LeagueNetwork("tnt3", "UK SPORTS", "TNT Sports 3", "TNT", 0xFF592A86, listOf("tnt sports 3")),
+        LeagueNetwork("tnt4", "UK SPORTS", "TNT Sports 4", "TNT", 0xFF592A86, listOf("tnt sports 4")),
+        LeagueNetwork("espn2", "US SPORTS", "ESPN2", "ESPN2", 0xFFA52030, listOf("espn2", "espn 2")),
+        LeagueNetwork("fs1", "US SPORTS", "Fox Sports 1", "FS1", 0xFF25456B, listOf("fox sports 1", "fs1")),
+        LeagueNetwork("fs2", "US SPORTS", "Fox Sports 2", "FS2", 0xFF25456B, listOf("fox sports 2", "fs2")),
+        LeagueNetwork("eurosport1", "EUROPEAN SPORTS", "Eurosport 1", "EURO", 0xFF263C85, listOf("eurosport 1", "eurosport1")),
+        LeagueNetwork("eurosport2", "EUROPEAN SPORTS", "Eurosport 2", "EURO", 0xFF263C85, listOf("eurosport 2", "eurosport2")),
         LeagueNetwork("nfl", "FOOTBALL", "NFL Network", "NFL", 0xFF1C4F9C, listOf("nfl network"), listOf("redzone", "red zone")),
         LeagueNetwork("redzone", "FOOTBALL", "NFL RedZone", "RZ", 0xFFA8322D, listOf("redzone", "red zone")),
         LeagueNetwork("nbatv", "BASKETBALL", "NBA TV", "NBA", 0xFF8A3B1F, listOf("nba tv"), listOf("canada")),
