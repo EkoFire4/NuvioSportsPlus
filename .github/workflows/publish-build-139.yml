@@ -1,0 +1,36 @@
+name: Publish Build 139 APK
+on:
+  push:
+    branches: [sportsplus-development]
+    paths: ['.github/workflows/publish-build-139.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sportsplus-development-auth-true
+          run-id: 47161665970
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find artifact -type f -name '*.apk')
+          printf '%s\n' "${apks[@]}"
+          test "${#apks[@]}" -eq 1
+          unzip -tq "${apks[0]}"
+          cp "${apks[0]}" NuvioSportsPlus-Build139.apk
+          sha256sum NuvioSportsPlus-Build139.apk > NuvioSportsPlus-Build139.apk.sha256
+          if ! gh release view sportsplus-build-139 >/dev/null 2>&1; then
+            gh release create sportsplus-build-139 --target b9da10dc8646b30473ca906844f2d7e60d7a8d79 --title "NuvioSportsPlus Build 139" --notes "Verified CI build 139. Device acceptance pending." --prerelease
+          fi
+          gh release upload sportsplus-build-139 NuvioSportsPlus-Build139.apk NuvioSportsPlus-Build139.apk.sha256
+          gh release view sportsplus-build-139 --json url,assets
