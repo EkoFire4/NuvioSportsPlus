@@ -2160,9 +2160,24 @@ private fun GamePage(
         }
     }
     val scoreboard: @Composable () -> Unit = {
-        ScoreboardStrip(ev, settings.hideScores, now, use24h, height = if (sides.size == 2) 124.dp else 100.dp, big = true, onTeam = { cardTeam = it.team },
-            channel = shownRows.firstOrNull()?.firstOrNull()?.channel?.name,
-            preGame = preGame, extras = extras.takeIf { !settings.hideScores })
+        Box(Modifier.fillMaxWidth().height(if (sides.size == 2) 124.dp else 100.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))) {
+            Box(Modifier.matchParentSize().background(
+                androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(
+                    sides.firstOrNull()?.team?.let { teamColor(it) } ?: Color(0xFF263C55),
+                    Color(0xFF101820),
+                    sides.lastOrNull()?.team?.let { teamColor(it) } ?: Color(0xFF263C55)
+                ))))
+            ev.artworkUrl?.takeIf { it.startsWith("https://") }?.let { artwork ->
+                coil3.compose.AsyncImage(model = artwork, contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.matchParentSize())
+            }
+            Box(Modifier.matchParentSize().background(Color(0xCC101820)))
+            ScoreboardStrip(ev, settings.hideScores, now, use24h, height = if (sides.size == 2) 124.dp else 100.dp, big = true, onTeam = { cardTeam = it.team },
+                channel = shownRows.firstOrNull()?.firstOrNull()?.channel?.name,
+                preGame = preGame, extras = extras.takeIf { !settings.hideScores })
+        }
     }
     if (pickRegion) {
         RegionDialog(
