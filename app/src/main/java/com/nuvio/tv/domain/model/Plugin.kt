@@ -15,7 +15,8 @@ enum class RepositoryType {
  */
 data class RemotePluginInfo(
     val url: String,
-    val repoType: String? = null
+    val repoType: String? = null,
+    val enabled: Boolean? = null
 )
 
 /**
