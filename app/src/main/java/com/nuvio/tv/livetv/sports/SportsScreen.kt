@@ -1305,12 +1305,33 @@ private fun SportsHub(
         return
     }
 
+    val competitionHeader: @Composable () -> Unit = {
+        leagueView?.let { leagueId ->
+            SportsCatalog.league(leagueId)?.let { league ->
+                Row(
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF1C2733)).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    LeagueMark(league, 64.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        LiveText(league.sport.label.uppercase(), color = Color(0xFFB9F54A), size = 11.sp)
+                        LiveText(league.name, color = Color.White, size = 24.sp, weight = FontWeight.Bold)
+                        LiveText("${sections.live.size} LIVE  /  ${sections.upcoming.size} UPCOMING", color = Color(0xFFB9F54A), size = 12.sp)
+                    }
+                    SportsAction("All competitions", onClick = { onChip(CHIP_COMPETITIONS) })
+                }
+            }
+        }
+    }
     Box(Modifier.fillMaxSize()) {
     if (videoOn) {
         // The same top bar as every Sports page, then the list with the video window beside it.
         // Stops above the hint line at the bottom, so no game sits behind it.
         Column(Modifier.fillMaxSize().padding(start = 56.dp, end = 28.dp, top = 20.dp, bottom = SportsSpace.Bottom)) {
             SportsHubHeader(now, use24h, filters)
+            competitionHeader()
             Spacer(Modifier.height(SportsSpace.RowGap))
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 Column(Modifier.width(LIST_WIDTH).fillMaxHeight()) {
@@ -1345,6 +1366,7 @@ private fun SportsHub(
     } else {
         Column(Modifier.fillMaxSize().padding(start = 56.dp, end = 36.dp, top = 20.dp, bottom = SportsSpace.Bottom)) {
             SportsHubHeader(now, use24h, filters)
+            competitionHeader()
             Spacer(Modifier.height(SportsSpace.RowGap))
             dayBar(Modifier.fillMaxWidth())
             sportBar()
