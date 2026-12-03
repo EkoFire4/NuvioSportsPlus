@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -489,11 +491,11 @@ private fun MultiviewButton(focused: Boolean, onClick: () -> Unit) = PillButton(
 /** A small pill with an icon and a word (Game, Multiview): white when highlighted. */
 @Composable
 private fun PillButton(icon: ImageVector, label: String, focused: Boolean, onClick: () -> Unit = {}) {
-    val shape = RoundedCornerShape(15.dp)
-    val foreground = if (focused) Color(0xFF111111) else NuvioTheme.colors.TextPrimary
+    val shape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
+    val foreground = if (focused) SportsPlusPalette.Midnight else NuvioTheme.colors.TextPrimary
     Row(
         modifier = Modifier.height(29.dp).clip(shape)
-            .background(if (focused) Color.White else Color.White.copy(alpha = 0.10f))
+            .background(if (focused) SportsPlusPalette.Lime else Color.White.copy(alpha = 0.10f))
             .border(if (focused) 2.dp else 1.dp,
                 Color.White.copy(alpha = if (focused) 0.9f else 0.16f), shape)
             .clickable(onClick = onClick).padding(horizontal = 10.dp),
@@ -515,11 +517,11 @@ private fun RoundButton(icon: ImageVector, focused: Boolean, big: Boolean, conte
             .graphicsLayer { val s = if (focused) 1.08f else 1f; scaleX = s; scaleY = s }
             .size(size)
             .clip(CircleShape)
-            .background(if (focused) Color.White else Color.White.copy(alpha = if (big) 0.18f else 0.10f))
-            .border(if (focused) 3.dp else 0.dp, if (focused) Color.White.copy(alpha = 0.25f) else Color.Transparent, CircleShape),
+            .background(if (focused) SportsPlusPalette.Lime else Color.White.copy(alpha = if (big) 0.18f else 0.10f))
+            .border(if (focused) 3.dp else 0.dp, if (focused) SportsPlusPalette.Lime.copy(alpha = 0.25f) else Color.Transparent, CircleShape),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = contentDescription, tint = if (focused) Color(0xFF111111) else colors.TextPrimary, modifier = Modifier.size(if (big) 18.dp else 15.dp))
+        Icon(icon, contentDescription = contentDescription, tint = if (focused) SportsPlusPalette.Midnight else colors.TextPrimary, modifier = Modifier.size(if (big) 18.dp else 15.dp))
     }
 }
 
