@@ -327,6 +327,40 @@ internal fun MyTeamsRows(
                 modifier = Modifier.weight(1f).keepFocusWhileHeld(horizontal = false),
                 contentPadding = PaddingValues(bottom = 160.dp)
             ) {
+                val teamRows = dashboardRows.filter { it.team != null }.distinctBy { it.team?.key }
+                if (teamRows.isNotEmpty()) {
+                    item(key = "sportsplus-team-shortcuts") {
+                        Column {
+                            LiveText("YOUR TEAMS", color = Color(0xFFB9F54A), size = 16.sp, weight = FontWeight.Black)
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 8.dp)) {
+                                items(teamRows, key = { it.key }) { teamRow ->
+                                    val t = teamRow.team!!
+                                    var focused by remember { mutableStateOf(false) }
+                                    Column(
+                                        Modifier.width(116.dp).height(108.dp)
+                                            .sportsFrame(focused, accent = Color(0xFFB9F54A))
+                                            .onFocusChanged { focused = it.isFocused }
+                                            .clickable {
+                                                val event = teamRow.events.firstOrNull { it.state == GameState.LIVE }
+                                                    ?: teamRow.events.firstOrNull { it.state == GameState.PRE }
+                                                    ?: teamRow.events.lastOrNull()
+                                                if (event != null) onOpen(event) else onPick()
+                                            }.padding(8.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        TeamLogo(TeamInfo(t.leagueId, t.teamId, t.name, t.name, t.abbr, null, t.color, null, t.logo), 48.dp)
+                                        Spacer(Modifier.height(6.dp))
+                                        LiveText(t.name, size = 12.sp, weight = FontWeight.Bold, maxLines = 1)
+                                        LiveText(if (teamRow.events.any { it.state == GameState.LIVE }) "LIVE" else "Fixtures",
+                                            color = Color(0xFFB9F54A), size = 10.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 items(dashboardRows, key = { it.key }) { row ->
                     Column {
                         RowHeader(row, follows, row.team?.let { places[it.key] })
