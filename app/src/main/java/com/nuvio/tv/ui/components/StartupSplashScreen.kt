@@ -103,17 +103,15 @@ fun StartupSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // Live TV fork: "Nuvio + IPTV" logo (in the theme's colors) and what the app does.
-            BrandWordmark(
-                modifier = Modifier.height(48.dp),
-                contentDescription = com.nuvio.tv.livetv.branding.LiveTvBranding.APP_NAME,
-                drawableOverride = com.nuvio.tv.livetv.branding.LiveTvBranding.iptvWordmark(
-                    brandWordmarkRes ?: NuvioTheme.currentTheme.brandWordmarkResource
-                )
+            androidx.tv.material3.Text(
+                text = "NuvioSportsPlus",
+                color = Color(0xFFB9F54A),
+                fontSize = 36.sp,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
             )
             androidx.compose.foundation.layout.Spacer(modifier = Modifier.height(14.dp))
             androidx.tv.material3.Text(
-                text = com.nuvio.tv.livetv.branding.LiveTvBranding.TAGLINE,
+                text = "Your sports. Your devices.",
                 color = Color(0xFFC8CDD7).copy(alpha = 0.85f),
                 fontSize = 16.sp
             )
