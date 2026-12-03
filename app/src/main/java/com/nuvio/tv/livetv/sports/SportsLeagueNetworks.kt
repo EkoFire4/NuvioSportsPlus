@@ -346,45 +346,32 @@ private fun NetworkCard(
     onLongClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
-    val accent = NuvioTheme.colors.Secondary
+    val accent = Color(0xFFB9F54A)
     Box(
-        modifier
-            .height(78.dp)
+        modifier.height(156.dp)
             .sportsFrame(focused, playing, accent)
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(
                 interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = onClick,
-                onLongClick = onLongClick
+                indication = null, onClick = onClick, onLongClick = onLongClick
             )
     ) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 12.dp).alpha(if (found) 1f else 0.6f), verticalAlignment = Alignment.CenterVertically) {
-            if (found) {
-                ChannelLogo(logo, 40.dp)
-            } else {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)).background(Color(color)), contentAlignment = Alignment.Center) {
-                    LiveText(mark, color = Color.White, size = 12.sp, weight = FontWeight.ExtraBold)
-                }
+        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(10.dp))
+            .background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(Color(color).copy(alpha = 0.85f), Color(0xFF101820)))))
+        Column(Modifier.fillMaxSize().padding(12.dp).alpha(if (found) 1f else 0.65f)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (found && !logo.isNullOrBlank()) ChannelLogo(logo, 52.dp)
+                else LiveText(mark, color = Color.White, size = 25.sp, weight = FontWeight.ExtraBold)
+                Spacer(Modifier.weight(1f))
+                LiveText(if (playing) "PLAYING" else if (found) "WATCH" else "SET UP",
+                    color = accent, size = 11.sp, weight = FontWeight.Bold)
             }
-            Spacer(Modifier.width(11.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    LiveText(name, color = Color.White, size = 14.sp, weight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
-                    if (others > 0) {
-                        Spacer(Modifier.width(8.dp))
-                        LiveText("+$others more", color = SportsLook.Dim, size = 11.sp, maxLines = 1)
-                    }
-                }
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (live) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(SportsLook.Live))
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    LiveText(line, color = if (live) Color.White.copy(alpha = 0.85f) else SportsLook.Dim, size = 11.sp, maxLines = 1)
-                }
-            }
+            Spacer(Modifier.weight(1f))
+            LiveText(name, color = Color.White, size = 17.sp, weight = FontWeight.ExtraBold, maxLines = 1)
+            LiveText(line, color = Color.White.copy(alpha = 0.85f), size = 12.sp, maxLines = 1)
+            LiveText(if (found) "${others + 1} sources" else "Choose channel",
+                color = accent, size = 11.sp, maxLines = 1)
         }
     }
 }
