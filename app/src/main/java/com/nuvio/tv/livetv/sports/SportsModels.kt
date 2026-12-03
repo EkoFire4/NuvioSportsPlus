@@ -205,7 +205,7 @@ data class SportsSettings(
     /** Leave out games none of your channels show (games of teams you follow always show). */
     val onlyOnMyChannels: Boolean = false,
     /** The video window on the Sports page (games play there; off: the full-width layout). */
-    val videoWindow: Boolean = true,
+    val videoWindow: Boolean = false,
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
     /** A network as ESPN names it (lowercase) -> the channel you picked for it. */
