@@ -1,0 +1,42 @@
+name: Publish Build 152 APK
+on:
+  push:
+    branches: [sportsplus-development]
+    paths: ['.github/workflows/publish-build-152.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify source build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/47196936188 --jq .conclusion)" = success
+          test "$(gh api repos/$GITHUB_REPOSITORY/actions/runs/47196936188 --jq .head_sha)" = 69ca9c900a32741abc225e3620158f84e5ae3a54
+      - uses: actions/download-artifact@v4
+        with:
+          name: sportsplus-development-auth-true
+          run-id: 47196936188
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: artifact
+      - name: Verify and publish APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mapfile -t apks < <(find artifact -type f -name '*.apk')
+          printf '%s\n' "${apks[@]}"
+          test "${#apks[@]}" -eq 1
+          unzip -tq "${apks[0]}"
+          cp "${apks[0]}" NuvioSportsPlus-Build152.apk
+          sha256sum NuvioSportsPlus-Build152.apk > NuvioSportsPlus-Build152.apk.sha256
+          if ! gh release view sportsplus-build-152 >/dev/null 2>&1; then
+            gh release create sportsplus-build-152 --target 69ca9c900a32741abc225e3620158f84e5ae3a54 --title "NuvioSportsPlus Build 152" --notes "Verified CI build 152. Device acceptance pending." --prerelease
+          fi
+          gh release upload sportsplus-build-152 NuvioSportsPlus-Build152.apk NuvioSportsPlus-Build152.apk.sha256
+          gh release view sportsplus-build-152 --json url,assets
