@@ -1244,17 +1244,23 @@ private fun SportsHub(
                 item(key = "competition_sport_" + sport.name) {
                     SectionHeader(sport.label.uppercase(), count = leagues.size, bottom = 0.dp)
                 }
-                items(leagues, key = { "competition_" + it.id }) { league ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        LeagueMark(league, 56.dp)
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            SportsAction(league.name, modifier = Modifier.fillMaxWidth(), onClick = { onChip(CHIP_LEAGUE + league.id) })
-                            LiveText("FIXTURES  /  LIVE MATCHES", color = Color(0xFFB9F54A), size = 11.sp)
+                items(leagues.chunked(4), key = { "competition_row_" + it.first().id }) { group ->
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        group.forEach { league ->
+                            var focused by remember(league.id) { mutableStateOf(false) }
+                            Column(Modifier.weight(1f).height(100.dp)
+                                .sportsFrame(focused, accent = Color(0xFFB9F54A))
+                                .onFocusChanged { focused = it.isFocused }
+                                .clickable { onChip(CHIP_LEAGUE + league.id) }.padding(8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
+                                LeagueMark(league, 38.dp)
+                                Spacer(Modifier.height(6.dp))
+                                LiveText(league.name, size = 12.sp, weight = FontWeight.Bold, maxLines = 2)
+                            }
                         }
+                        repeat(4 - group.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
             }
