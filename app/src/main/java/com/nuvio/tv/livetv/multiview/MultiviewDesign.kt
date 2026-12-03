@@ -180,7 +180,7 @@ internal fun MultiviewPane(
                 val w = (if (focused) 3.dp else 1.dp).toPx()
                 val topLeft = Offset(w / 2, w / 2)
                 val box = Size(size.width - w, size.height - w)
-                val corner = CornerRadius((12.dp.toPx() - w / 2).coerceAtLeast(0f))
+                val corner = CornerRadius((SportsPlusPalette.CardRadius.toPx() - w / 2).coerceAtLeast(0f))
                 val shown = overlay.value
                 when {
                     focused -> if (shown > 0f) drawRoundRect(brush = ring, topLeft = topLeft, size = box, cornerRadius = corner, alpha = shown, style = Stroke(w))
@@ -215,8 +215,8 @@ internal fun MultiviewPane(
                     modifier = Modifier.fillMaxSize(),
                     update = {
                         if (it.player !== pane.player) it.player = pane.player
-                        it.videoSurfaceView?.visibility =
-                            if (hideVideo && pane.inVideoWindow) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                        val visibility = if (hideVideo && pane.inVideoWindow) android.view.View.INVISIBLE else android.view.View.VISIBLE
+                        it.videoSurfaceView?.let { surface -> if (surface.visibility != visibility) surface.visibility = visibility }
                     },
                     onRelease = { it.player = null }
                 )
