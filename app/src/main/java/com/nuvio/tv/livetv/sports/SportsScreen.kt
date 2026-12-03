@@ -1482,9 +1482,37 @@ private fun GameList(
                 }
             }
         }
+        // Major events are a discovery category, not a claim that a feed is PPV or verified.
+        val majorEventPattern = Regex("""\b(ufc|mma|boxing|wrestling|wwe|aew|formula\s*1|f1|motogp|grand prix|ppv|pay per view)\b""", RegexOption.IGNORE_CASE)
+        val majorEvents = (rankedLive + sections.upcoming)
+            .distinctBy { it.id }
+            .filter { ev ->
+                ev.id != featured?.id && hasSource(ev) &&
+                    majorEventPattern.containsMatchIn(ev.title + " " + (SportsCatalog.league(ev.leagueId)?.name.orEmpty()))
+            }
+            .take(8)
+        if (majorEvents.isNotEmpty()) {
+            item(key = "sportsplus_major_label") {
+                SectionHeader("FIGHT NIGHT & MAJOR EVENTS", count = majorEvents.size, bottom = 0.dp)
+            }
+            item(key = "sportsplus_major_rail") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
+                    items(majorEvents, key = { it.id }) { ev ->
+                        SportsPlusHero(
+                            ev = ev, now = now, use24h = use24h,
+                            sources = matches[ev.id].orEmpty().size,
+                            hideScores = settings.hideScores, playing = playing(ev),
+                            modifier = Modifier.width(440.dp),
+                            onClick = { onOpen(ev) },
+                            onLongClick = { onQuickWatch(ev) }
+                        )
+                    }
+                }
+            }
+        }
         val featuredRail = (rankedLive + sections.upcoming)
             .distinctBy { it.id }
-            .filter { it.id != featured?.id && hasSource(it) }
+            .filter { it.id != featured?.id && hasSource(it) && majorEvents.none { major -> major.id == it.id } }
             .take(8)
         if (featuredRail.isNotEmpty()) {
             item(key = "sportsplus_rail_label") {
