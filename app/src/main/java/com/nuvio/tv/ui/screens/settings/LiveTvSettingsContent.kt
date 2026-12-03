@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.settings
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import androidx.compose.runtime.collectAsState
 import android.content.Context
 import androidx.compose.ui.platform.LocalContext
@@ -136,10 +138,10 @@ internal fun LiveTabRow(selected: LiveTvPage, first: FocusRequester?, onSelect: 
         LIVE_TABS.forEach { tab ->
             var focused by remember { mutableStateOf(false) }
             val on = tab == selected
-            val shape = androidx.compose.foundation.shape.RoundedCornerShape(50)
+            val shape = androidx.compose.foundation.shape.RoundedCornerShape(SportsPlusPalette.ControlRadius)
             Text(
                 context.getString(tab.tab),
-                color = if (focused) NuvioTheme.colors.OnSecondary else if (on) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary,
+                color = if (focused) SportsPlusPalette.Midnight else if (on) SportsPlusPalette.Lime else NuvioTheme.colors.TextSecondary,
                 style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier
                     .then(if (on && first != null) Modifier.focusRequester(first) else Modifier)
@@ -147,14 +149,14 @@ internal fun LiveTabRow(selected: LiveTvPage, first: FocusRequester?, onSelect: 
                     .clip(shape)
                     .background(
                         when {
-                            focused -> NuvioTheme.colors.Secondary
-                            on -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f)
+                            focused -> SportsPlusPalette.Lime
+                            on -> SportsPlusPalette.Surface
                             else -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f)
                         }
                     )
                     .onFocusChanged { focused = it.isFocused; if (it.isFocused) onSelect(tab) }
                     .clickable { onSelect(tab) }
-                    .padding(horizontal = 18.dp, vertical = 9.dp)
+                    .padding(horizontal = 20.dp, vertical = 11.dp)
             )
         }
     }
