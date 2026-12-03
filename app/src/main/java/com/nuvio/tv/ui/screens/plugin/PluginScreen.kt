@@ -215,7 +215,7 @@ fun PluginScreenContent(
                         colors = androidx.compose.material3.CardDefaults.cardColors(
                             containerColor = androidx.compose.ui.graphics.Color(0xFF1A3A5C)
                         ),
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
+                        shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                     ) {
                         androidx.tv.material3.Text(
                             text = stringResource(R.string.plugin_readonly_notice),
@@ -431,16 +431,16 @@ private fun PluginStreamGroupingCard(
                 toggleableState = if (groupStreamsByRepository) ToggleableState.On else ToggleableState.Off
             },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -497,16 +497,16 @@ private fun PluginsEnabledCard(
                 toggleableState = if (pluginsEnabled) ToggleableState.On else ToggleableState.Off
             },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -566,8 +566,8 @@ private fun AddRepositoryInline(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = NuvioTheme.colors.BackgroundCard),
-        shape = RoundedCornerShape(NuvioTheme.radii.md)
+        colors = CardDefaults.cardColors(containerColor = SportsPlusPalette.Surface),
+        shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
@@ -592,14 +592,14 @@ private fun AddRepositoryInline(
                     border = ClickableSurfaceDefaults.border(
                         border = Border(
                             border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                         ),
                         focusedBorder = Border(
                             border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                         )
                     ),
-                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                 ) {
                     Box(modifier = Modifier.padding(NuvioTheme.spacing.md)) {
@@ -705,16 +705,16 @@ private fun ManageFromPhoneCard(
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -908,7 +908,7 @@ private fun ConfirmRepoChangesDialog(
                         .heightIn(max = 320.dp)
                         .background(
                             color = NuvioTheme.colors.Surface,
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                         )
                 ) {
                     Column(
@@ -1208,12 +1208,12 @@ private fun RepositoryCard(
             }
             .background(
                 color = NuvioTheme.colors.BackgroundCard,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
             .border(
                 width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
     ) {
         Row(
@@ -1262,10 +1262,10 @@ private fun RepositoryCard(
                         border = ClickableSurfaceDefaults.border(
                             focusedBorder = Border(
                                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                             )
                         ),
-                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+                        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
                         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                     ) {
                         Row(
@@ -1302,7 +1302,7 @@ private fun RepositoryCard(
                         focusedContainerColor = NuvioTheme.colors.FocusBackground,
                         focusedContentColor = NuvioTheme.colors.Primary
                     ),
-                    shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                    shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
                 ) {
                     Icon(
                         imageVector = Icons.Default.Refresh,
@@ -1323,7 +1323,7 @@ private fun RepositoryCard(
                         focusedContainerColor = NuvioTheme.colors.FocusBackground,
                         focusedContentColor = NuvioTheme.colors.Error
                     ),
-                    shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                    shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
@@ -1372,12 +1372,12 @@ private fun ScraperCard(
             }
             .background(
                 color = NuvioTheme.colors.BackgroundCard,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
             .border(
                 width = if (isCardFocused) NuvioTheme.spacing.xxs else NuvioTheme.spacing.none,
                 color = cardBorderColor,
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
     ) {
         Column(
@@ -1434,7 +1434,7 @@ private fun ScraperCard(
                             focusedContainerColor = NuvioTheme.colors.FocusBackground,
                             focusedContentColor = NuvioTheme.colors.Primary
                         ),
-                        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                        shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
                     ) {
                         if (isTesting) {
                             LoadingIndicator(modifier = Modifier.size(NuvioTheme.spacing.lg))
@@ -1470,10 +1470,10 @@ private fun ScraperCard(
                             border = ClickableSurfaceDefaults.border(
                                 focusedBorder = Border(
                                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                    shape = RoundedCornerShape(NuvioTheme.radii.md)
+                                    shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                                 )
                             ),
-                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+                            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
                             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                         ) {
                             Row(
@@ -1679,7 +1679,7 @@ private fun MessageOverlay(
                     else
                         NuvioPrimitives.red600.copy(alpha = 0.9f)
                 ),
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md),
