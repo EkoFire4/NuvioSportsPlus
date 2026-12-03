@@ -100,6 +100,34 @@ class PluginViewModel @Inject constructor(
     }
 
     private fun addRepository(url: String) {
+        if (isReadOnly || _uiState.value.isAddingRepo) return
+        val entries = url.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.distinct()
+        if (entries.size > 1) {
+            if (entries.size > 50) {
+                _uiState.update { it.copy(errorMessage = "Import at most 50 repositories at once") }
+                return
+            }
+            _uiState.update { it.copy(isAddingRepo = true, errorMessage = null) }
+            viewModelScope.launch {
+                var added = 0
+                var skipped = 0
+                var failed = 0
+                try {
+                    for (entry in entries) {
+                        if (isReadOnly) break
+                        if (_uiState.value.repositories.any { it.url.trimEnd('/') == entry.trimEnd('/') }) {
+                            skipped++
+                            continue
+                        }
+                        if (pluginManager.addRepository(entry).isSuccess) added++ else failed++
+                    }
+                } finally {
+                    _uiState.update { it.copy(isAddingRepo = false,
+                        successMessage = "Import: $added added, $skipped skipped, $failed failed") }
+                }
+            }
+            return
+        }
         if (url.isBlank()) {
             _uiState.update { it.copy(errorMessage = context.getString(R.string.plugin_error_invalid_url)) }
             return
