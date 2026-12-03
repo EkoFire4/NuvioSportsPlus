@@ -1,0 +1,67 @@
+name: Original Nuvio link test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sportsplus-development
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.3"
+          cache-dependency-path: vpn-android/native/go.sum
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Configure original Nuvio authentication
+        env:
+          NUVIO_SUPABASE_URL: ${{ vars.NUVIO_MIGRATION_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_MIGRATION_PUBLIC_KEY }}
+          NUVIO_SUPABASE_FALLBACK_URL: ${{ vars.NUVIO_MIGRATION_FALLBACK_URL }}
+          MIGRATION_AUTHORIZED: ${{ vars.NUVIO_MIGRATION_AUTHORIZED }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$NUVIO_SUPABASE_URL" || -z "$NUVIO_SUPABASE_ANON_KEY" ]]; then
+            echo "::error::Authentication configuration unavailable; refusing to build APK"
+            exit 1
+          fi
+          if [[ "$MIGRATION_AUTHORIZED" != yes || "$NUVIO_SUPABASE_URL" != https://* || "${NUVIO_SUPABASE_URL%/}" == "https://bxhcyasrgohxwldyuvfn.supabase.co" ]]; then
+            echo "::error::Authorized original backend configuration required"
+            exit 1
+          fi
+          echo "::add-mask::$NUVIO_SUPABASE_ANON_KEY"
+          if [[ "$NUVIO_SUPABASE_ANON_KEY" != sb_publishable_* ]]; then
+            python3 -c 'import os,base64,json; p=os.environ["NUVIO_SUPABASE_ANON_KEY"].split(".")[1]; assert json.loads(base64.urlsafe_b64decode(p+"="*(-len(p)%4)))["role"]=="anon"'
+          fi
+          curl --silent --show-error --fail --connect-timeout 10 --max-time 30 -H "apikey: $NUVIO_SUPABASE_ANON_KEY" "${NUVIO_SUPABASE_URL%/}/auth/v1/settings" -o /dev/null
+          echo "SPORTSPLUS_AUTH_CONFIGURED=true" >> "$GITHUB_ENV"
+          umask 077
+          printf 'NUVIO_SUPABASE_URL=%s\nNUVIO_SUPABASE_ANON_KEY=%s\nNUVIO_SUPABASE_FALLBACK_URL=%s\n' "$NUVIO_SUPABASE_URL" "$NUVIO_SUPABASE_ANON_KEY" "$NUVIO_SUPABASE_FALLBACK_URL" >> local.properties
+          printf 'TV_LOGIN_WEB_BASE_URL=https://nuvio.tv/link\n' >> local.properties
+      - name: Android native tools
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;29.0.14206865"
+      - name: Compile and run sports regression tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.livetv.sports.*' --stacktrace
+      - name: Build isolated test APK
+        env:
+          CI_USE_DEBUG_SIGNING: "true"
+        run: |
+          ./gradlew :app:assembleFullRelease -PlivetvTestBuild=true -PsportsplusOriginalLinkTest=true -x lintVitalAnalyzeFullRelease -x lintVitalReportFullRelease -x lintVitalFullRelease
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: sportsplus-original-link-test
+          path: |
+            app/build/outputs/apk/full/release/*.apk
+            app/build/test-results/testFullDebugUnitTest/
