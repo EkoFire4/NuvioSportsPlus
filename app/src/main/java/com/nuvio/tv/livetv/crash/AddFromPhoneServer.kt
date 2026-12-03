@@ -97,10 +97,10 @@ object AddFromPhoneServer {
                 return Texts(
                     languageTag = languageTag,
                     isRtl = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
-                    title = resources.getString(R.string.iptv_phone_title),
+                    title = "NuvioSportsPlus | IPTV setup",
                     brandName = resources.getString(R.string.iptv_phone_brand_name),
                     connectedTo = resources.getString(R.string.iptv_phone_connected_to, tvName),
-                    heading = resources.getString(R.string.iptv_phone_heading),
+                    heading = "Connect your IPTV",
                     instructions = resources.getString(R.string.iptv_phone_instructions),
                     whatToAdd = resources.getString(R.string.iptv_phone_what_to_add),
                     m3uTab = resources.getString(R.string.iptv_phone_m3u_tab),
@@ -458,24 +458,24 @@ object AddFromPhoneServer {
 <html lang="${esc(texts.languageTag)}" dir="${if (texts.isRtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(texts.title)}</title>
 <style>
-:root{--accent:${esc(accent)}}
+:root{--accent:#B9F54A}
 *{box-sizing:border-box}
-body{margin:0;background:#0E0E12;color:#F2F2F5;font-family:-apple-system,Roboto,"Segoe UI",sans-serif}
+body{margin:0;background:#101820;color:#F2F2F5;font-family:-apple-system,Roboto,"Segoe UI",sans-serif}
 main{max-width:480px;margin:0 auto;padding:28px 20px 32px;display:flex;flex-direction:column;gap:20px}
 .top{display:flex;flex-direction:column;align-items:center;gap:14px}
 .logo{width:220px;height:auto}
-.chip{display:flex;align-items:center;gap:8px;background:#17171D;border:1px solid #26262F;border-radius:999px;padding:6px 12px;font-size:13px;color:#C9C9D3}
+.chip{display:flex;align-items:center;gap:8px;background:#1C2733;border:1px solid #26262F;border-radius:999px;padding:6px 12px;font-size:13px;color:#C9C9D3}
 .dot{width:8px;height:8px;border-radius:50%;background:#3DDC97}
 h1{margin:0 0 4px;font-size:24px}
 .sub{margin:0;font-size:14px;color:#A9A9B5;line-height:1.45}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;background:#17171D;border-radius:12px;padding:4px}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;background:#1C2733;border-radius:12px;padding:4px}
 .tabs button{height:44px;border:0;border-radius:9px;background:transparent;color:#A9A9B5;font-size:13px;padding:0 4px;font-weight:500;font-family:inherit}
 .tabs button[aria-pressed=true]{background:#2A2A35;color:#fff;font-weight:600}
 form{display:flex;flex-direction:column;gap:16px}
 .field{display:flex;flex-direction:column;gap:6px}
 label{font-size:13px;font-weight:600;color:#C9C9D3}
 label span{font-weight:400;color:#8E8E9B}
-input[type=text],input[type=url],input[type=password]{height:48px;background:#17171D;border:1px solid #2E2E39;border-radius:10px;padding:0 14px;color:#F2F2F5;font-size:16px;font-family:inherit;width:100%}
+input[type=text],input[type=url],input[type=password]{height:48px;background:#1C2733;border:1px solid #2E2E39;border-radius:10px;padding:0 14px;color:#F2F2F5;font-size:16px;font-family:inherit;width:100%}
 input:focus{outline:none;border-color:var(--accent)}
 .check{display:flex;align-items:center;gap:10px;font-size:15px;color:#C9C9D3;min-height:44px}
 .check input{width:22px;height:22px;accent-color:var(--accent)}
@@ -490,7 +490,7 @@ details .field{margin-bottom:16px}
 [hidden]{display:none!important}
 </style></head><body><main>
 <div class="top">
-<img class="logo" src="/${esc(token)}/logo.png" alt="${esc(texts.brandName)}" onerror="this.hidden=true">
+<div class="logo" style="font-size:25px;font-weight:800;color:#B9F54A">NuvioSportsPlus</div>
 <div class="chip"><span class="dot"></span><span>${esc(texts.connectedTo)}</span></div>
 </div>
 <div><h1>${esc(texts.heading)}</h1><p class="sub">${esc(texts.instructions)}</p></div>
