@@ -1539,6 +1539,37 @@ private fun GameList(
                 }
             }
         }
+        // Competition discovery uses real fixture metadata and retains the complete schedule below.
+        val competitionHubs = (rankedLive + sections.upcoming)
+            .distinctBy { it.id }
+            .filter { hasSource(it) }
+            .groupBy { it.leagueId }
+            .entries
+            .filter { it.value.size >= 2 && SportsCatalog.league(it.key) != null }
+            .sortedWith(compareByDescending<Map.Entry<String, List<SportsEvent>>> { entry ->
+                entry.value.count { it.state == GameState.LIVE }
+            }.thenByDescending { it.value.size })
+            .take(5)
+        competitionHubs.forEach { (leagueId, events) ->
+            val leagueName = SportsCatalog.league(leagueId)?.name.orEmpty()
+            item(key = "sportsplus_competition_label_" + leagueId) {
+                SectionHeader(leagueName.uppercase(), count = events.size, bottom = 0.dp)
+            }
+            item(key = "sportsplus_competition_rail_" + leagueId) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
+                    items(events.take(8), key = { it.id }) { ev ->
+                        SportsPlusHero(
+                            ev = ev, now = now, use24h = use24h,
+                            sources = matches[ev.id].orEmpty().size,
+                            hideScores = settings.hideScores, playing = playing(ev),
+                            modifier = Modifier.width(440.dp),
+                            onClick = { onOpen(ev) },
+                            onLongClick = { onQuickWatch(ev) }
+                        )
+                    }
+                }
+            }
+        }
         if (sections.live.isNotEmpty()) {
             item(key = "live_label") { SectionHeader("LIVE MATCHES", live = true, count = sections.live.size, bottom = 0.dp) }
             cardRows("live_", rankedLive)
