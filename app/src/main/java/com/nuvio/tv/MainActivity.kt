@@ -1369,6 +1369,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                 add(if (line) item.copy(sectionStart = true) else item)
                                 if (id == pages.SPORTS) {
                                     add(DrawerItem(route = "sports_section_mine", label = "My Sports", icon = Icons.Default.EmojiEvents))
+                                    add(DrawerItem(route = "sports_section_live", label = "Live Events", icon = Icons.Default.LiveTv))
                                     add(DrawerItem(route = "sports_section_all", label = "All Events", icon = Icons.Default.DateRange))
                                     add(DrawerItem(route = "sports_section_networks", label = "Networks", icon = Icons.Default.LiveTv))
                                 }
@@ -2913,6 +2914,7 @@ private fun CollapsedSidebarPill(
 private fun sportsDrawerDestination(route: String): String {
     val section = when (route) {
         "sports_section_mine" -> "mine"
+        "sports_section_live" -> "live"
         "sports_section_all" -> "all"
         "sports_section_networks" -> "networks"
         else -> return route
