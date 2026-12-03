@@ -118,7 +118,7 @@ class PluginSyncService @Inject constructor(
             Result.success(
                 remotePlugins
                 .sortedBy { it.sortOrder }
-                .map { RemotePluginInfo(url = it.url, repoType = it.repoType) }
+                .map { RemotePluginInfo(url = it.url, repoType = it.repoType, enabled = it.enabled) }
             )
         } catch (e: Exception) {
             Log.e(TAG, "Failed to get remote repo URLs", e)
