@@ -145,7 +145,13 @@ class StartupSyncService @Inject constructor(
         periodicSurfacePullJob = scope.launch {
             while (true) {
                 delay(PERIODIC_SURFACE_PULL_INTERVAL_MS)
-                scheduleActivityPull(reason = "periodic")
+                // Reuse the serialized broad pull for cloud configuration as well as viewing state.
+                // Keep the existing 15-minute cadence to limit Fire TV background work.
+                BackgroundWork.awaitOnDemandIdle()
+                val account = authManager.authState.value as? AuthState.FullAccount ?: continue
+                if (startupPullJob?.isActive != true && activityPullJob?.isActive != true) {
+                    scheduleStartupPull(userId = account.userId, force = true, includeProfileSettings = false)
+                }
             }
         }
     }
