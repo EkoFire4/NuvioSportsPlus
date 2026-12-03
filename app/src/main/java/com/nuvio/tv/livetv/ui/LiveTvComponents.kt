@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import com.nuvio.tv.livetv.model.EpgProgram
 import com.nuvio.tv.livetv.model.LiveSubtitleAppearance
 
@@ -431,11 +433,12 @@ internal fun LiveFocusRow(
     var focused by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
     val colors = liveCellColors(focused, if (selected) guideSurfaceVariant() else Color.Transparent)
+    val rowShape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
     Row(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(rowShape)
             .background(colors.background)
-            .border(2.dp, colors.border, RoundedCornerShape(8.dp))
+            .border(SportsPlusPalette.FocusWidth, colors.border, rowShape)
             .onFocusChanged {
                 focused = it.isFocused
                 if (it.isFocused) onFocused?.invoke()
@@ -471,9 +474,10 @@ internal fun focusedSecondaryTextColor(focused: Boolean): Color =
 internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, backup: String? = null) {
     // A logo that can't be loaded (a dead link, a site that refuses it) gives way to the other one.
     var failed by remember(url) { mutableStateOf(false) }
+    var backupFailed by remember(backup) { mutableStateOf(false) }
     val shown = when {
         !url.isNullOrBlank() && !DeadLogos.isDead(url) && !failed -> url
-        !backup.isNullOrBlank() && backup != url && !DeadLogos.isDead(backup) -> backup
+        !backup.isNullOrBlank() && backup != url && !backupFailed && !DeadLogos.isDead(backup) -> backup
         else -> null
     }
     Box(
@@ -488,7 +492,7 @@ internal fun ChannelLogo(url: String?, size: Dp, modifier: Modifier = Modifier, 
                 modifier = Modifier.fillMaxSize().padding(2.dp),
                 onError = {
                     DeadLogos.failed(shown, it.result.throwable)
-                    if (shown == url) failed = true
+                    if (shown == url) failed = true else backupFailed = true
                 }
             )
         }
