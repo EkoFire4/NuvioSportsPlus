@@ -358,7 +358,7 @@ internal fun LiveTvPlayerPanel(
                                 if (mode == PanelMode.LIVE) com.nuvio.tv.livetv.sports.SportsScoreTag(channel.key)
                                 // A first showing: the guide's NEW mark as a tag, not left in the title.
                                 if (marks.isNew && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); GlassChip("NEW") }
-                                resolution?.let { Spacer(Modifier.width(6.dp)); GlassChip(it.uppercase()) }
+                                resolution?.let { Spacer(Modifier.width(6.dp)); GlassChip(it.uppercase(), verifiedVideo = true) }
                                 audioBadge?.let { Spacer(Modifier.width(6.dp)); GlassChip(it) }
                                 if (catchupAvailable && mode == PanelMode.LIVE) { Spacer(Modifier.width(6.dp)); GlassChip("CATCH-UP") }
                             }
@@ -476,11 +476,11 @@ internal fun LiveTvPlayerPanel(
 
 /** A small see-through tag (quality, sound, catch-up). */
 @Composable
-private fun GlassChip(text: String) {
+private fun GlassChip(text: String, verifiedVideo: Boolean = false) {
     LiveText(
         text,
-        size = 10.sp, weight = FontWeight.Bold, color = Color.White.copy(alpha = 0.9f),
-        modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp)
+        size = 10.sp, weight = FontWeight.Bold, color = if (verifiedVideo) SportsPlusPalette.Lime else Color.White.copy(alpha = 0.9f),
+        modifier = Modifier.clip(RoundedCornerShape(5.dp)).background(if (verifiedVideo) SportsPlusPalette.Midnight else Color.White.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp)
     )
 }
 
