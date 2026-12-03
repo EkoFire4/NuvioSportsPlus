@@ -369,21 +369,17 @@ internal fun MyTeamsRows(
                                         androidx.compose.runtime.DisposableEffect(focusOwner) {
                                             onDispose { GameFocus.changed(focusOwner, ev, false) }
                                         }
-                                        RowCard(
+                                        SportsPlusHero(
                                             ev = ev,
-                                            follows = follows,
                                             now = now,
                                             use24h = use24h,
                                             hideScores = settings.hideScores,
-                                            channel = channelOf(ev),
+                                            sources = matches[ev.id].orEmpty().size,
                                             playing = playing(ev),
-                                            columnState = columnState,
-                                            rowState = state,
-                                            onPreview = { previewId = ev.id },
-                                            modifier = Modifier
+                                            modifier = Modifier.width(440.dp)
                                                 .focusRequester(requesterFor(key))
                                                 .onFocusChanged {
-                                                    if (it.isFocused) { lastOnRow[0] = ev.id; onFocusKey(key) }
+                                                    if (it.isFocused) { lastOnRow[0] = ev.id; previewId = ev.id; onFocusKey(key) }
                                                     GameFocus.changed(focusOwner, ev, it.isFocused)
                                                 }
                                                 .steadyRowKeys(state, i, row.events.size) { j -> requesterFor(keyAt(j)) },
