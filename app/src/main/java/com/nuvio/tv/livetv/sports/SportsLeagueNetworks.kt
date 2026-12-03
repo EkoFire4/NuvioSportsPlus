@@ -276,8 +276,7 @@ internal fun LeagueNetworksPage(
         val lead = t.lead
         when {
             lead == null -> pickFor = t.network
-            !videoOn || playingKey == lead.key -> onWatchFull(lead)
-            else -> viewModel.playChannelHere(lead)
+            else -> onWatchFull(lead)
         }
     }
 
@@ -397,7 +396,7 @@ internal fun LeagueNetworksPage(
             }
         }
         LiveText(
-            if (videoOn) "OK: play here, OK again: full screen  ·  Hold OK: other copies, pick a channel" else "OK: watch  ·  Hold OK: other copies, pick a channel",
+            "OK: watch full screen  ·  Hold OK: other copies, pick a channel",
             color = NuvioTheme.colors.TextTertiary, size = 10.sp,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 60.dp, bottom = 8.dp)
         )
