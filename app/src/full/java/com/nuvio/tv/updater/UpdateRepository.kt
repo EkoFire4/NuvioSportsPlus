@@ -25,7 +25,7 @@ class UpdateRepository @Inject constructor(
         // Test builds are their own app: they update only from the tester-only service, never from
         // the public releases.
         if (BuildConfig.NUVIO_CHANNEL == "test") {
-            return runCatching { latestTestBuild(channel) }
+            return Result.failure(NoEligibleUpdateException(channel))
         }
         return runCatching {
             val owner = BuildConfig.GITHUB_OWNER
