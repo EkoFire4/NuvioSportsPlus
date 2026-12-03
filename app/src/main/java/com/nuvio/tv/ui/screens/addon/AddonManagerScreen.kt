@@ -1,5 +1,7 @@
 package com.nuvio.tv.ui.screens.addon
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import com.nuvio.tv.ui.theme.NuvioPrimitives
 import com.nuvio.tv.ui.theme.NuvioTheme
 
@@ -518,7 +520,7 @@ fun AddonManagerScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(containerColor = Color(0xFF1A3A5C)),
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
+                        shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                     ) {
                         Text(
                             text = stringResource(R.string.addon_readonly_notice),
@@ -534,8 +536,8 @@ fun AddonManagerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateContentSize(),
-                        colors = CardDefaults.cardColors(containerColor = NuvioTheme.colors.BackgroundCard),
-                        shape = RoundedCornerShape(NuvioTheme.radii.md)
+                        colors = CardDefaults.cardColors(containerColor = SportsPlusPalette.Surface),
+                        shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                     ) {
                         Column(modifier = Modifier.padding(20.dp)) {
                             Text(
@@ -562,14 +564,14 @@ fun AddonManagerScreen(
                                     border = ClickableSurfaceDefaults.border(
                                         border = Border(
                                             border = BorderStroke(NuvioTheme.spacing.hairline, NuvioTheme.colors.Border),
-                                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                                         ),
                                         focusedBorder = Border(
                                             border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                                         )
                                     ),
-                                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+                                    shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
                                     scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
                                 ) {
                                     Box(modifier = Modifier.padding(NuvioTheme.spacing.md)) {
@@ -632,12 +634,12 @@ fun AddonManagerScreen(
                                         .focusRequester(installButtonFocusRequester)
                                         .semantics { role = Role.Button },
                                     colors = ButtonDefaults.colors(
-                                        containerColor = NuvioTheme.colors.BackgroundCard,
+                                        containerColor = SportsPlusPalette.Surface,
                                         contentColor = NuvioTheme.colors.TextPrimary,
                                         focusedContainerColor = NuvioTheme.colors.FocusBackground,
                                         focusedContentColor = NuvioTheme.colors.Primary
                                     ),
-                                    shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                                    shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
                                 ) {
                                     Text(text = if (uiState.isInstalling) stringResource(R.string.addon_installing) else stringResource(R.string.addon_install_btn))
                                 }
@@ -908,7 +910,7 @@ internal fun AddonMessageOverlay(
                         NuvioPrimitives.green700.copy(alpha = 0.92f)
                     }
                 ),
-                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = NuvioTheme.spacing.md),
@@ -952,16 +954,16 @@ private fun ManageFromPhoneCard(
             }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -1018,16 +1020,16 @@ private fun CatalogOrderEntryCard(
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -1084,16 +1086,16 @@ private fun CollectionsEntryCard(
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -1150,16 +1152,16 @@ private fun RefreshAddonsEntryCard(
             .onFocusChanged { isFocused = it.isFocused }
             .semantics { role = Role.Button },
         colors = ClickableSurfaceDefaults.colors(
-            containerColor = NuvioTheme.colors.BackgroundCard,
+            containerColor = SportsPlusPalette.Surface,
             focusedContainerColor = NuvioTheme.colors.FocusBackground
         ),
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(18.dp)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(18.dp)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.01f)
     ) {
         Row(
@@ -1372,7 +1374,7 @@ internal fun ConfirmAddonChangesDialog(
                         .heightIn(max = 320.dp)
                         .background(
                             color = NuvioTheme.colors.Surface,
-                            shape = RoundedCornerShape(NuvioTheme.radii.md)
+                            shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                         )
                 ) {
                     Column(
@@ -1686,16 +1688,16 @@ private fun AddonCard(
                 .fillMaxWidth()
                 .animateContentSize(),
             colors = ClickableSurfaceDefaults.colors(
-                containerColor = NuvioTheme.colors.BackgroundCard,
+                containerColor = SportsPlusPalette.Surface,
                 focusedContainerColor = NuvioTheme.colors.BackgroundCard
             ),
             border = ClickableSurfaceDefaults.border(
                 focusedBorder = Border(
                     border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                    shape = RoundedCornerShape(NuvioTheme.radii.md)
+                    shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                 )
             ),
-            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+            shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
             scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
         ) {
             AddonCardContent(addon = addon, isReadOnly = true)
@@ -1726,7 +1728,7 @@ private fun AddonCard(
                     enter = { effectiveToggleFocusRequester }
                 },
             colors = CardDefaults.cardColors(containerColor = cardColor),
-            shape = RoundedCornerShape(NuvioTheme.radii.md),
+            shape = RoundedCornerShape(SportsPlusPalette.CardRadius),
             border = cardBorder
         ) {
             AddonCardContent(
@@ -1822,7 +1824,7 @@ private fun AddonCardContent(
                         enabled = actionsEnabled && !isMoving,
                         modifier = removeButtonModifier.semantics { role = Role.Button },
                         colors = ButtonDefaults.colors(
-                            containerColor = NuvioTheme.colors.BackgroundCard,
+                            containerColor = SportsPlusPalette.Surface,
                             contentColor = NuvioTheme.colors.TextSecondary,
                             focusedContainerColor = NuvioTheme.colors.FocusBackground,
                             focusedContentColor = NuvioTheme.colors.Error
@@ -1830,11 +1832,11 @@ private fun AddonCardContent(
                         border = ButtonDefaults.border(
                             focusedBorder = Border(
                                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
                             ),
-                            focusedDisabledBorder = tvReorderDisabledFocusBorder(RoundedCornerShape(NuvioTheme.radii.md))
+                            focusedDisabledBorder = tvReorderDisabledFocusBorder(RoundedCornerShape(SportsPlusPalette.CardRadius))
                         ),
-                        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+                        shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
@@ -1889,10 +1891,10 @@ private fun AddonEnabledToggle(
         border = ClickableSurfaceDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             )
         ),
-        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md)),
+        shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1f)
     ) {
         Box(
@@ -1931,11 +1933,11 @@ private fun AddonReorderButton(
         border = ButtonDefaults.border(
             focusedBorder = Border(
                 border = NuvioTheme.focusRing.border(NuvioTheme.spacing.xxs),
-                shape = RoundedCornerShape(NuvioTheme.radii.md)
+                shape = RoundedCornerShape(SportsPlusPalette.CardRadius)
             ),
-            focusedDisabledBorder = tvReorderDisabledFocusBorder(RoundedCornerShape(NuvioTheme.radii.md))
+            focusedDisabledBorder = tvReorderDisabledFocusBorder(RoundedCornerShape(SportsPlusPalette.CardRadius))
         ),
-        shape = ButtonDefaults.shape(RoundedCornerShape(NuvioTheme.radii.md))
+        shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.CardRadius))
     ) {
         Icon(
             imageVector = Icons.Default.Reorder,
@@ -1975,7 +1977,7 @@ private fun BuiltInUsenetCard(
             .animateContentSize()
             .then(if (isReadOnly) Modifier else Modifier.focusProperties { enter = { effectiveToggleFocusRequester } }),
         colors = CardDefaults.cardColors(containerColor = cardColor),
-        shape = RoundedCornerShape(NuvioTheme.radii.md),
+        shape = RoundedCornerShape(SportsPlusPalette.CardRadius),
         border = cardBorder
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
