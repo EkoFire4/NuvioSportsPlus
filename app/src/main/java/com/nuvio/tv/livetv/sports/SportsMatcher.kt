@@ -1615,9 +1615,9 @@ internal class SportsMatcher(
     companion object {
         private const val MINUTE = 60_000L
         private const val HOUR = 60 * MINUTE
-        private val UFC_NUMBER = Regex("""\bufc\s+(\d{1,4})\b""")
-        private val DEDICATED_EVENT_WORDS = listOf("ppv", "pay per view", "live event", "event channel", "event feed")
-        private val FIGHT_STUDIO_WORDS = listOf("weigh in", "weigh ins", "weighin", "countdown", "press conference")
+        private val UFC_NUMBER = Regex("""\bufc\s*(\d{1,4})\b""")
+        private val DEDICATED_EVENT_WORDS = listOf("ppv", "pay per view", "live event", "event channel", "event feed", "special event", "event coverage", "fight night", "main card", "prelims")
+        private val FIGHT_STUDIO_WORDS = listOf("weigh in", "weigh ins", "weighin", "countdown", "press conference", "highlights", "replay", "preview", "post fight", "pre fight")
         /** How far ahead games are looked for in your channels (most guides cover 2–3 days). */
         const val AHEAD_MS = 56 * HOUR
         const val NATIONAL_GUIDE_SCORE = 62
