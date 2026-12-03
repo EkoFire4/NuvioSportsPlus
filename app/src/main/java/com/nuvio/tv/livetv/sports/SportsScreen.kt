@@ -1332,25 +1332,25 @@ private fun SportsHub(
         leagueView?.let { leagueId ->
             SportsCatalog.league(leagueId)?.let { league ->
                 Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF1C2733)).padding(16.dp),
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+                        .background(Color(0xFF1C2733)).padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    LeagueMark(league, 64.dp)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    LeagueMark(league, 36.dp)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         LiveText(league.sport.label.uppercase(), color = Color(0xFFB9F54A), size = 11.sp)
-                        LiveText(league.name, color = Color.White, size = 24.sp, weight = FontWeight.Bold)
-                        LiveText("${sections.live.size} LIVE  /  ${sections.upcoming.size} UPCOMING", color = Color(0xFFB9F54A), size = 12.sp)
+                        LiveText(league.name, color = Color.White, size = 17.sp, weight = FontWeight.Bold)
+                        LiveText("${sections.live.size} LIVE  /  ${sections.upcoming.size} UPCOMING", color = Color(0xFFB9F54A), size = 10.sp)
                     }
                     val followed = leagueId in follows.leagues
-                    SportsAction(if (followed) "Following" else "Follow league", selected = followed,
+                    SportsAction(if (followed) "Following" else "Follow", selected = followed,
                         onClick = { viewModel.repo.toggleLeague(leagueId) })
                     if (viewModel.repo.mayHaveTable(league) && !settings.hideScores) {
                         SportsAction("Standings", onClick = { onCompetitionTable(leagueId) })
                     }
                     SportsAction("Networks", onClick = { onChip(CHIP_NETWORKS) })
-                    SportsAction("All competitions", onClick = { onChip(CHIP_COMPETITIONS) })
+                    SportsAction("All leagues", onClick = { onChip(CHIP_COMPETITIONS) })
                 }
             }
         }
