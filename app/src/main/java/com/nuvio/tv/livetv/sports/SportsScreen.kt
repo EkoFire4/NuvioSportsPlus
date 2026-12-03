@@ -1228,7 +1228,17 @@ private fun SportsHub(
                     SectionHeader(sport.label.uppercase(), count = leagues.size, bottom = 0.dp)
                 }
                 items(leagues, key = { "competition_" + it.id }) { league ->
-                    SportsAction(league.name, modifier = Modifier.fillMaxWidth(), onClick = { onChip(CHIP_LEAGUE + league.id) })
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        LeagueMark(league, 56.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            SportsAction(league.name, modifier = Modifier.fillMaxWidth(), onClick = { onChip(CHIP_LEAGUE + league.id) })
+                            LiveText("FIXTURES  /  LIVE MATCHES", color = Color(0xFFB9F54A), size = 11.sp)
+                        }
+                    }
                 }
             }
         }
