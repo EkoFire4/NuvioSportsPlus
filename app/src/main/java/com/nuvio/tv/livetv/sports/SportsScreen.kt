@@ -692,6 +692,7 @@ fun SportsScreen(
                 onAllSportPick = { allSportPick = it; leaguePick = null },
                 leaguePick = leaguePick,
                 onLeaguePick = { leaguePick = it },
+                onCompetitionTable = { id -> tableReq = TableRequest(id, emptySet()) },
                 hubFocus = hubFocus,
                 listState = listState,
                 requesterFor = ::requesterFor,
@@ -857,6 +858,7 @@ private fun SportsHub(
     onAllSportPick: (String?) -> Unit,
     leaguePick: String?,
     onLeaguePick: (String?) -> Unit,
+    onCompetitionTable: (String) -> Unit,
     hubFocus: androidx.compose.runtime.State<String?>,
     listState: androidx.compose.foundation.lazy.LazyListState,
     requesterFor: (String) -> FocusRequester,
@@ -1338,6 +1340,10 @@ private fun SportsHub(
                     val followed = leagueId in follows.leagues
                     SportsAction(if (followed) "Following" else "Follow league", selected = followed,
                         onClick = { viewModel.repo.toggleLeague(leagueId) })
+                    if (viewModel.repo.mayHaveTable(league) && !settings.hideScores) {
+                        SportsAction("Standings", onClick = { onCompetitionTable(leagueId) })
+                    }
+                    SportsAction("Networks", onClick = { onChip(CHIP_NETWORKS) })
                     SportsAction("All competitions", onClick = { onChip(CHIP_COMPETITIONS) })
                 }
             }
