@@ -1090,6 +1090,7 @@ class LiveTvPlaybackController @Inject constructor(
             if (!switchingToBackup) {
                 triedBackups.clear()
                 triedBackupUrls.clear()
+                sportsBackupSwitches = 0
             }
             adaptiveBuffer.sourceChanged(newChannel = true)
         }
@@ -2844,6 +2845,7 @@ class LiveTvPlaybackController @Inject constructor(
     private val triedBackups = HashSet<String>()
     private val triedBackupUrls = HashSet<String>()
     private var switchingToBackup = false
+    private var sportsBackupSwitches = 0
     /** When the channel playing froze recently (not counting it never starting). */
     private val recentStalls = ArrayDeque<Long>()
 
@@ -2854,12 +2856,13 @@ class LiveTvPlaybackController @Inject constructor(
         directBackupUrl(ch)?.let(triedBackupUrls::add)
         // Format fallback can replace an HLS URL with a TS URL while retaining the channel key.
         if (currentChannel?.key == ch.key && ch.stalkerRef == null) currentUrl?.let(triedBackupUrls::add)
-        val next = runCatching { gameFailover?.invoke(ch.key, ::canTryBackup) }.getOrNull()
+        val next = if (sportsBackupSwitches < 3) runCatching { gameFailover?.invoke(ch.key, ::canTryBackup) }.getOrNull() else null
         switchingToBackup = true
         try {
             val switched = if (next != null && canTryBackup(next)) {
                 com.nuvio.tv.livetv.model.LiveTvLoadReport.add("Channel ${ch.name} $why: switched to ${next.name} (${next.group}), same game")
                 com.nuvio.tv.livetv.record.LiveTvNotice.show("${ch.name} isn't working right now. Switched to ${next.name}, showing the same game.")
+                sportsBackupSwitches++
                 play(next)
                 true
             } else allowStationBackup && onLiveFailure?.invoke(ch.key, ::canTryBackup) == true
