@@ -434,13 +434,13 @@ private fun ThemeSwatchChip(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val palette = remember(theme, customColors) { ThemeColors.getColorPalette(theme, customColors) }
-    val chipShape = RoundedCornerShape(18.dp)
+    val chipShape = RoundedCornerShape(SportsPlusPalette.CardRadius)
     val label = theme.localizedName()
 
     Card(
         onClick = onClick,
         modifier = modifier
-            .width(96.dp)
+            .width(108.dp)
             .onFocusChanged { state ->
                 val nowFocused = state.isFocused
                 if (isFocused != nowFocused) {
@@ -448,8 +448,8 @@ private fun ThemeSwatchChip(
                 }
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
-            focusedContainerColor = NuvioTheme.colors.Background
+            containerColor = SportsPlusPalette.Surface.copy(alpha = 0.55f),
+            focusedContainerColor = SportsPlusPalette.Surface
         ),
         border = CardDefaults.border(
             border = Border.None,
@@ -474,7 +474,7 @@ private fun ThemeSwatchChip(
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(48.dp)
                     .clip(CircleShape)
                     .background(palette.accentBrush()),
                 contentAlignment = Alignment.Center
@@ -509,7 +509,7 @@ private fun SettingsStyleOptionCard(
     modifier: Modifier = Modifier
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    val cardShape = RoundedCornerShape(18.dp)
+    val cardShape = RoundedCornerShape(SportsPlusPalette.CardRadius)
 
     Card(
         onClick = onClick,
@@ -525,8 +525,8 @@ private fun SettingsStyleOptionCard(
                 this.selected = isSelected
             },
         colors = CardDefaults.colors(
-            containerColor = NuvioTheme.colors.Background,
-            focusedContainerColor = NuvioTheme.colors.Background
+            containerColor = SportsPlusPalette.Surface.copy(alpha = 0.55f),
+            focusedContainerColor = SportsPlusPalette.Surface
         ),
         border = CardDefaults.border(
             border = if (isSelected) Border(
