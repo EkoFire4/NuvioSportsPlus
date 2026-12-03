@@ -215,7 +215,6 @@ import com.nuvio.tv.ui.theme.NuvioStrokes
 import com.nuvio.tv.ui.theme.NuvioTheme
 import com.nuvio.tv.ui.theme.ThemeColors
 import com.nuvio.tv.ui.theme.accentBrush
-import com.nuvio.tv.ui.theme.brandWordmarkResource
 import com.nuvio.tv.ui.util.LocalFastHorizontalNavigationEnabled
 import com.nuvio.tv.ui.util.LocalRecompositionHighlighterEnabled
 import com.nuvio.tv.ui.util.rememberDrawerItemFocusRequesters
@@ -818,7 +817,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             null -> null
                         },
                         skipGradient = skipGradient,
-                        brandWordmarkRes = resolvedTheme.brandWordmarkResource
+                        brandWordmarkRes = R.drawable.sportsplus_launcher
                     )
                 }
                 CompositionLocalProvider(
