@@ -141,7 +141,7 @@ object SportsLaunch {
     // Sidebar requests are consumed by the existing Sports screen, not a second player.
     private var requestedSection by mutableStateOf<Pair<String, Long>?>(null)
     internal fun openSection(section: String) {
-        require(section in setOf(CHIP_MINE, CHIP_ALL, CHIP_NETWORKS))
+        require(section in setOf(CHIP_MINE, CHIP_ALL, CHIP_LIVE, CHIP_NETWORKS))
         requestedSection = section to ((requestedSection?.second ?: 0L) + 1L)
     }
     internal fun pendingSection(): Pair<String, Long>? = requestedSection
@@ -899,7 +899,7 @@ private fun SportsHub(
     val composedDays = remember { HashSet<Int>() }
     val effectiveChip = when {
         // League buttons and Live were folded into My Teams' rows and All Events: saved ones go home.
-        pinnedChip != null || chip == CHIP_LIVE -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+        pinnedChip != null -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         sportChip != null && followedSports.none { CHIP_SPORT + it.name == sportChip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         // Old saved filters (a sport's name on its own, from before): My Teams.
         chip != null && Sport.entries.any { it.name == chip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
@@ -918,10 +918,11 @@ private fun SportsHub(
             val key: Any = effectiveChip
             val index = when (effectiveChip) {
                 CHIP_MINE -> 0
-                CHIP_ALL -> 1
-                CHIP_TABLES -> 3
-                CHIP_NETWORKS -> 4
-                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(7)
+                CHIP_LIVE -> 1
+                CHIP_ALL -> 2
+                CHIP_TABLES -> 4
+                CHIP_NETWORKS -> 5
+                else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(8)
             }
             if (index != null && topBarState.layoutInfo.visibleItemsInfo.none { it.key == key }) {
                 runCatching { topBarState.scrollToItem(index) }
@@ -1112,6 +1113,7 @@ private fun SportsHub(
             LazyRow(Modifier.weight(1f), state = topBarState, horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.CenterVertically, contentPadding = PaddingValues(horizontal = 4.dp, vertical = SportsSpace.RowPad)) {
                 item(key = CHIP_MINE) { FilterIcon("", "My Sports", effectiveChip == CHIP_MINE, Modifier.focusRequester(firstChip).then(on(CHIP_MINE)), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.StarOutline) { pickChip(CHIP_MINE) } }
                 // Everything on, day by day (live games first), with how many are on now.
+                item(key = CHIP_LIVE) { FilterIcon("", "Live Events", effectiveChip == CHIP_LIVE, on(CHIP_LIVE), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_LIVE) } }
                 item(key = CHIP_ALL) {
                     FilterIcon(
                         "", "All Events", effectiveChip == CHIP_ALL, on(CHIP_ALL), withLabel = true, labelPadding = labelPadding,
