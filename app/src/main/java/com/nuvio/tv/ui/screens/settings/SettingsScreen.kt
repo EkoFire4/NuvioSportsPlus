@@ -535,7 +535,7 @@ fun SettingsScreen(
                                         height = with(density) { pillHeight.toDp() }
                                     )
                                     .graphicsLayer { alpha = pillAlpha }
-                                    .clip(RoundedCornerShape(SettingsPillRadius))
+                                    .clip(RoundedCornerShape(SportsPlusPalette.ControlRadius))
                                     .background(NuvioTheme.colors.Secondary)
                             )
                         }
@@ -707,8 +707,11 @@ fun SettingsScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .width(220.dp)
+                        .width(248.dp)
                         .fillMaxHeight()
+                        .clip(RoundedCornerShape(SportsPlusPalette.CardRadius))
+                        .background(SportsPlusPalette.Surface.copy(alpha = 0.35f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
                     LazyColumn(
                         state = railListState,
