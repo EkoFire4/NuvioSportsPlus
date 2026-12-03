@@ -458,7 +458,13 @@ androidComponents {
         // Test builds (-PlivetvTestBuild=true) get their own ID, so they install next to the
         // real app instead of replacing it.
         val testBuild = (findProperty("livetvTestBuild") as String?)?.toBoolean() == true
-        if (!isPlaystore) variant.applicationId.set(if (testBuild) "com.nuvio.sportsplus.test" else "com.nuvio.sportsplus")
+        val originalLinkTest = (findProperty("sportsplusOriginalLinkTest") as String?)?.toBoolean() == true
+        require(!originalLinkTest || (testBuild && !isPlaystore)) { "Original link test requires isolated non-Playstore test build" }
+        if (!isPlaystore) variant.applicationId.set(
+            if (originalLinkTest) "com.nuvio.sportsplus.link"
+            else if (testBuild) "com.nuvio.sportsplus.test"
+            else "com.nuvio.sportsplus"
+        )
     }
     // Only the full flavor ships the in-app updater.
     onVariants(selector().withFlavor("distribution" to "full")) { variant ->
