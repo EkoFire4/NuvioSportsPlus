@@ -877,7 +877,7 @@ private fun SportsHub(
         sportChip != null && followedSports.none { CHIP_SPORT + it.name == sportChip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         // Old saved filters (a sport's name on its own, from before): My Teams.
         chip != null && Sport.entries.any { it.name == chip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
-        else -> chip ?: if (follows.isEmpty) CHIP_ALL else CHIP_MINE
+        else -> chip ?: CHIP_ALL
     }
     val rowsSport: Sport? = effectiveChip.takeIf { it.startsWith(CHIP_SPORT) }?.let { c -> followedSports.firstOrNull { CHIP_SPORT + it.name == c } }
     val rowsPage = effectiveChip == CHIP_MINE || rowsSport != null
@@ -1337,6 +1337,16 @@ internal fun SportsHubHeader(
     use24h: Boolean,
     filters: @Composable (Modifier) -> Unit
 ) {
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFFB9F54A)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+                LiveText("SPORTS+", color = Color(0xFF101820), size = 20.sp, weight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(14.dp))
+            LiveText("MATCH CENTRE", color = Color.White, size = 22.sp, weight = FontWeight.Bold)
+            Spacer(Modifier.weight(1f))
+            LiveText("LIVE  /  FIXTURES  /  CHANNELS", color = Color(0xFFB9F54A), size = 11.sp, weight = FontWeight.SemiBold)
+        }
     Row(verticalAlignment = Alignment.CenterVertically) {
         filters(Modifier.weight(1f))
         Box(
@@ -1345,6 +1355,7 @@ internal fun SportsHubHeader(
         ) {
             LiveText(formatClock(now, use24h), size = 15.sp, weight = FontWeight.SemiBold)
         }
+    }
     }
 }
 
@@ -1455,7 +1466,7 @@ private fun GameList(
                     ev = featured, now = now, use24h = use24h,
                     hideScores = settings.hideScores, playing = playing(featured),
                     sources = matches[featured.id].orEmpty().size,
-                    modifier = Modifier.fillMaxWidth().then(featuredFocus),
+                    modifier = Modifier.fillMaxWidth().then(featuredFocus).focusRequester(requesterFor(featured.id)),
                     onClick = { onOpen(featured) },
                     onLongClick = { onQuickWatch(featured) }
                 )
@@ -1477,7 +1488,7 @@ private fun GameList(
             .take(8)
         if (featuredRail.isNotEmpty()) {
             item(key = "sportsplus_rail_label") {
-                SectionHeader("MORE TO WATCH", count = featuredRail.size, bottom = 0.dp)
+                SectionHeader("ON YOUR CHANNELS", count = featuredRail.size, bottom = 0.dp)
             }
             item(key = "sportsplus_event_rail") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
@@ -1485,7 +1496,7 @@ private fun GameList(
                         GameCard(
                             ev = ev, follows = follows, now = now, use24h = use24h,
                             hideScores = settings.hideScores, playing = playing(ev),
-                            modifier = Modifier.width(340.dp),
+                            modifier = Modifier.width(340.dp).focusRequester(requesterFor(ev.id)),
                             onClick = { onOpen(ev) },
                             onLongClick = { onQuickWatch(ev) }
                         )
