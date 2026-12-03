@@ -2021,6 +2021,15 @@ private fun LiveTvGuideScreenBody(
                 ) {
                     text?.let { LiveText(it, color = NuvioTheme.colors.TextSecondary, size = 14.sp) }
                     playback.error?.let { PlayerStatusMessage("Reconnecting…", it, compact = true) }
+                    if (focusedChannel?.key == ui.rowKey(playback.channelKey) && playback.channelKey != null && column == GuideColumn.CHANNEL && playback.error == null && !playback.isBuffering && !recStarting && playback.catchupTitle == null) {
+                        LiveText(
+                            "OK · FULL SCREEN",
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
+                                .background(Color(0xFF101820).copy(alpha = 0.85f), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 8.dp, vertical = 3.dp),
+                            color = Color(0xFFB9F54A), size = 10.sp
+                        )
+                    }
                     playback.catchupTitle?.let {
                         LiveText(
                             "ARCHIVE · $it",
