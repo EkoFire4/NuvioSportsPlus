@@ -296,9 +296,11 @@ class PluginManager @Inject constructor(
     // Combined flow of enabled scrapers
     val enabledScrapers: Flow<List<ScraperInfo>> = combine(
         scrapers,
-        pluginsEnabled
-    ) { scraperList, enabled ->
-        if (enabled) scraperList.filter { it.enabled } else emptyList()
+        pluginsEnabled,
+        repositories
+    ) { scraperList, enabled, repos ->
+        val enabledRepoIds = repos.filter { it.enabled }.map { it.id }.toSet()
+        if (enabled) scraperList.filter { it.enabled && it.repositoryId in enabledRepoIds } else emptyList()
     }
     
     /**
@@ -543,12 +545,16 @@ class PluginManager @Inject constructor(
         val currentRepos = dataStore.repositories.first()
         val currentByNormalizedUrl = currentRepos.associateBy { normalizeUrl(it.url) }
         val remoteOrderedRepos = normalizedRemote
-            .mapNotNull { currentByNormalizedUrl[normalizeUrl(it.url)] }
+            .mapNotNull { remote ->
+                currentByNormalizedUrl[normalizeUrl(remote.url)]?.let { repo ->
+                    remote.enabled?.let { repo.copy(enabled = it) } ?: repo
+                }
+            }
         val extras = currentRepos
             .filter { normalizeUrl(it.url) !in remoteUrlSet }
 
         val reordered = if (shouldRemoveMissingLocal) remoteOrderedRepos else remoteOrderedRepos + extras
-        if (reordered.map { it.id } != currentRepos.map { it.id }) {
+        if (reordered != currentRepos) {
             dataStore.saveRepositories(reordered)
         }
     }
