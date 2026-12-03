@@ -277,7 +277,7 @@ private fun SliderSettingsItemLayout(
                             .fillMaxWidth(progressFraction.coerceIn(0f, 1f))
                             .height(NuvioTheme.spacing.sm)
                             .clip(RoundedCornerShape(NuvioTheme.radii.xs))
-                            .background(NuvioTheme.colors.Primary.copy(alpha = contentAlpha))
+                            .background(SportsPlusPalette.Lime.copy(alpha = contentAlpha))
                     )
                 }
 
