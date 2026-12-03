@@ -157,6 +157,12 @@ internal fun MyTeamsRows(
         buildList {
             if (live.isNotEmpty()) add(SportsRow("sportsplus-live", "Live Now", SportsRow.Kind.UPCOMING, events = live))
             if (starting.isNotEmpty()) add(SportsRow("sportsplus-soon", "Starting Soon", SportsRow.Kind.UPCOMING, events = starting))
+            val week = events.filter {
+                it.state == GameState.PRE && it.hasTime &&
+                    it.startMs > now + SportsWatchPolicy.STARTING_SOON_MS &&
+                    it.startMs <= now + 7L * 24 * 60 * 60 * 1000
+            }.sortedBy { it.startMs }.take(48)
+            if (week.isNotEmpty()) add(SportsRow("sportsplus-week", "Your Next 7 Days", SportsRow.Kind.UPCOMING, events = week))
             addAll(page.rows)
         }
     }
@@ -448,6 +454,7 @@ private fun RowHeader(row: SportsRow, follows: SportsFollows, place: String? = n
                 SportsRow.Kind.UPCOMING -> when (row.key) {
                     "sportsplus-live" -> "On now"
                     "sportsplus-soon" -> "Starts within 30 minutes"
+                    "sportsplus-week" -> "Upcoming followed fixtures"
                     else -> "Everything you follow, soonest first"
                 }
                 SportsRow.Kind.LEAGUE -> if (ahead == 1) "1 game ahead" else "$ahead games ahead"
