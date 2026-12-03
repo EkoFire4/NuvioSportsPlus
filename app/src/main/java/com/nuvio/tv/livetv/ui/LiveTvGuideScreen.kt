@@ -2936,7 +2936,12 @@ private fun GuideHeader(
                     if (meta.isNotBlank()) LiveText(meta, color = NuvioTheme.colors.TextSecondary, size = if (small) 13.sp else 14.sp)
                     if (schedule == null && GuideInfoPart.PROGRESS !in hid && now in block.startMs until block.stopMs) {
                         Spacer(Modifier.height(if (small) 4.dp else 6.dp))
-                        ProgressBar(fraction = ((now - block.startMs).toFloat() / (block.stopMs - block.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
+                        val elapsedFraction = ((now - block.startMs).toFloat() / (block.stopMs - block.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            LiveText("ON NOW", color = NuvioTheme.colors.Secondary, size = 11.sp, weight = FontWeight.Bold)
+                            ProgressBar(fraction = elapsedFraction, modifier = Modifier.weight(1f))
+                            LiveText("${(elapsedFraction * 100).toInt()}%", color = NuvioTheme.colors.TextSecondary, size = 11.sp)
+                        }
                     }
                 }
                 Spacer(Modifier.height(if (small) 4.dp else 6.dp))
