@@ -1368,10 +1368,6 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                 if (id in pages.LIVE_FAMILY) lineDone = true
                                 add(if (line) item.copy(sectionStart = true) else item)
                                 if (id == pages.SPORTS) {
-                                    add(DrawerItem(route = "sports_section_mine", label = "My Sports", icon = Icons.Default.EmojiEvents))
-                                    add(DrawerItem(route = "sports_section_live", label = "Live Events", icon = Icons.Default.LiveTv))
-                                    add(DrawerItem(route = "sports_section_all", label = "All Events", icon = Icons.Default.DateRange))
-                                    add(DrawerItem(route = "sports_section_competitions", label = "Competitions", icon = Icons.Default.EmojiEvents))
                                     add(DrawerItem(route = "sports_section_networks", label = "Networks", icon = Icons.Default.LiveTv))
                                 }
                             }
