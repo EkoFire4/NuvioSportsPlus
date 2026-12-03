@@ -1225,14 +1225,14 @@ fun LiveTvPlayerScreen(
             current == null -> "Nothing playing"
             playback.error != null -> null // shown with its reason below
             recStarting -> "Starting the recording…"
-            else -> if (slowLoading) "Loading…" else null
+            else -> if (slowLoading) "Buffering stream…\nWaiting for video" else null
         }
         // A problem: what's happening, and why underneath (wrapped, so it isn't cut off).
         playback.error?.let { reason ->
             PlayerStatusMessage(
                 title = if (playingRecording) "Couldn't play this recording · press OK to try again"
                     else if (playback.reconnectAttempt > 8) "Stream unavailable · press OK to retry"
-                    else "Reconnecting… (attempt ${playback.reconnectAttempt})",
+                    else "Restoring playback… (attempt ${playback.reconnectAttempt})",
                 detail = reason,
                 modifier = Modifier.align(Alignment.Center)
             )
