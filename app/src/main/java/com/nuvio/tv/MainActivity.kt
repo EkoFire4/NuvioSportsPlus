@@ -1367,6 +1367,11 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                 val line = sideMenuLine && !lineDone && id in pages.LIVE_FAMILY && isNotEmpty()
                                 if (id in pages.LIVE_FAMILY) lineDone = true
                                 add(if (line) item.copy(sectionStart = true) else item)
+                                if (id == pages.SPORTS) {
+                                    add(DrawerItem(route = "sports_section_mine", label = "My Sports", icon = Icons.Default.EmojiEvents))
+                                    add(DrawerItem(route = "sports_section_all", label = "All Events", icon = Icons.Default.DateRange))
+                                    add(DrawerItem(route = "sports_section_networks", label = "Networks", icon = Icons.Default.LiveTv))
+                                }
                             }
                             add(
                                 DrawerItem(
@@ -1993,14 +1998,15 @@ private fun LegacySidebarScaffold(
                                     trailingIcon = null,
                                     onClick = {
                                         keyboardController?.hide()
-                                        onNavigate(item.route)
+                                        val destination = sportsDrawerDestination(item.route)
+                                        onNavigate(destination)
                                         navigateToDrawerRoute(
                                             navController = navController,
                                             currentRoute = currentRoute,
-                                            targetRoute = item.route
+                                            targetRoute = destination
                                         )
                                         drawerState.setValue(DrawerValue.Closed)
-                                        pendingContentFocusTransfer = currentRoute == item.route
+                                        pendingContentFocusTransfer = currentRoute == destination
                                     },
                                     modifier = Modifier.focusRequester(
                                         drawerItemFocusRequesters.getValue(item.route)
@@ -2739,16 +2745,17 @@ private fun ModernSidebarScaffold(
                                 return@click
                             }
                             keyboardController?.hide()
-                            onNavigate(targetRoute)
+                            val destination = sportsDrawerDestination(targetRoute)
+                            onNavigate(destination)
                             navigateToDrawerRoute(
                                 navController = navController,
                                 currentRoute = currentRoute,
-                                targetRoute = targetRoute
+                                targetRoute = destination
                             )
                             pendingSidebarFocusRequest = false
                             isSidebarExpanded = false
                             sidebarCollapsePending = false
-                            pendingContentFocusTransfer = currentRoute == targetRoute
+                            pendingContentFocusTransfer = currentRoute == destination
                         },
                         activeProfileName = activeProfileName,
                         activeProfileColorHex = activeProfileColorHex,
@@ -2901,6 +2908,17 @@ private fun CollapsedSidebarPill(
             }
         }
     }
+}
+
+private fun sportsDrawerDestination(route: String): String {
+    val section = when (route) {
+        "sports_section_mine" -> "mine"
+        "sports_section_all" -> "all"
+        "sports_section_networks" -> "networks"
+        else -> return route
+    }
+    com.nuvio.tv.livetv.sports.SportsLaunch.openSection(section)
+    return Screen.Sports.route
 }
 
 private fun navigateToDrawerRoute(
