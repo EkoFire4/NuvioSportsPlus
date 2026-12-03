@@ -1,0 +1,24 @@
+name: Original Nuvio migration preflight
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sportsplus-development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate diagnostic syntax
+        run: python -m py_compile tools/nuvio_migration_preflight.py
+      - name: Check authorized original backend
+        env:
+          NUVIO_MIGRATION_AUTHORIZED: ${{ vars.NUVIO_MIGRATION_AUTHORIZED }}
+          NUVIO_MIGRATION_URL: ${{ vars.NUVIO_MIGRATION_URL }}
+          NUVIO_MIGRATION_PUBLIC_KEY: ${{ secrets.NUVIO_MIGRATION_PUBLIC_KEY }}
+        run: python tools/nuvio_migration_preflight.py
