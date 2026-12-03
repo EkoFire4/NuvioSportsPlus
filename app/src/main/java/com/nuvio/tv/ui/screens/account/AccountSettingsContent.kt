@@ -170,6 +170,14 @@ private fun SignedInAccountSettingsContent(
             item(key = "account_sync_note_signed_in") {
                 AccountInlineNote(text = stringResource(R.string.account_sync_restart_note))
             }
+            item(key = "sportsplus_cloud_sync") {
+                SettingsActionButton(
+                    icon = Icons.Default.BarChart,
+                    title = "Sync web configuration",
+                    subtitle = "Request cloud profiles, addons and plugins. Changes may take a moment.",
+                    onClick = { viewModel.requestCloudConfigurationSync() }
+                )
+            }
             item(key = "account_watch_stats") { watchStatsEntry() }
 
             val overview = uiState.syncOverview
