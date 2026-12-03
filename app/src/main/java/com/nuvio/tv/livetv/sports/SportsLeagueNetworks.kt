@@ -148,7 +148,8 @@ internal object LeagueNetworks {
                 val inRegion = list.filter { ChannelRegions.includes(it, settings.channelRegion) }
                 if (inRegion.isNotEmpty()) list = inRegion
             }
-            val sorted = list.sortedWith(compareByDescending<LiveChannel> { rank(it) }.thenByDescending { quality(it) })
+            val sorted = list.distinctBy { it.key }
+                .sortedWith(compareByDescending<LiveChannel> { rank(it) }.thenByDescending { quality(it) })
             val pick = settings.leagueNetworkChannels[net.id]?.let { byKey[it] }
             val lead = pick ?: sorted.firstOrNull()
             NetworkTile(net, lead, sorted.filter { it.key != lead?.key }, pick != null)
@@ -262,8 +263,10 @@ internal fun LeagueNetworksPage(
             verticalArrangement = Arrangement.spacedBy(SportsSpace.Card)
         ) {
             val bySport = tiles.groupBy { it.network.sport }
+                .entries.sortedByDescending { entry -> entry.value.count { it.lead != null } }
+                .associate { it.key to it.value }
             bySport.forEach { (sport, all) ->
-                item(key = "h|$sport") { SectionHeader(sport, bottom = 0.dp) }
+                item(key = "h|$sport") { SectionHeader("$sport  ·  ${all.count { it.lead != null }} / ${all.size} available", bottom = 0.dp) }
                 val sorted = all.sortedBy { it.lead == null }
                 if (sorted.size > 1 && sorted.all { it.lead == null }) {
                     // Nothing found for this sport: one tile, then pick which network to set by hand.
