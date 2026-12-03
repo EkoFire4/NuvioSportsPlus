@@ -615,7 +615,8 @@ private fun AddRepositoryInline(
                                         keyboardController?.hide()
                                     }
                                 },
-                            singleLine = true,
+                            singleLine = false,
+                            maxLines = 4,
                             keyboardOptions = KeyboardOptions(
                                 keyboardType = KeyboardType.Text,
                                 imeAction = ImeAction.Done,
@@ -637,7 +638,7 @@ private fun AddRepositoryInline(
                             decorationBox = { innerTextField ->
                                 if (url.isEmpty()) {
                                     Text(
-                                        text = stringResource(R.string.plugin_url_or_short_code_placeholder),
+                                        text = "Paste repository URLs or short codes, separated by spaces",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = NuvioTheme.colors.TextTertiary
                                     )
