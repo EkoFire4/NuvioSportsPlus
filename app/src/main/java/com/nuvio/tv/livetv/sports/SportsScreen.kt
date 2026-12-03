@@ -1643,6 +1643,21 @@ private fun GameList(
                 }
             }
         }
+        if (byDate) {
+            val featured = rankedLive.firstOrNull { hasSource(it) }
+                ?: sections.upcoming.filter { hasSource(it) }.minByOrNull { it.startMs }
+            if (featured != null) {
+                item(key = "competition_featured_label") {
+                    SectionHeader(if (featured.state == GameState.LIVE) "FEATURED LIVE MATCH" else "FEATURED UPCOMING MATCH", bottom = 0.dp)
+                }
+                item(key = "competition_featured_" + featured.id) {
+                    SportsPlusHero(ev = featured, now = now, use24h = use24h,
+                        sources = matches[featured.id].orEmpty().size, hideScores = settings.hideScores,
+                        playing = playing(featured), modifier = Modifier.fillMaxWidth(),
+                        onClick = { onOpen(featured) }, onLongClick = { onQuickWatch(featured) })
+                }
+            }
+        }
         // Competition discovery uses real fixture metadata and retains the complete schedule below.
         val competitionHubs = (rankedLive + sections.upcoming)
             .distinctBy { it.id }
