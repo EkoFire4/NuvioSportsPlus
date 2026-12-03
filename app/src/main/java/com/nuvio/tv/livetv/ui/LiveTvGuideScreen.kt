@@ -3936,12 +3936,21 @@ private fun GroupItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Spacer(Modifier.width(12.dp))
+        if (group.id == ChannelGroup.FAVORITES || group.id == ChannelGroup.RECENT) {
+            Icon(
+                imageVector = if (group.id == ChannelGroup.FAVORITES) Icons.Default.Star else Icons.Default.History,
+                contentDescription = null,
+                tint = if (focused) colors.text else if (group.id == ChannelGroup.FAVORITES) Color(0xFFF5C451) else NuvioTheme.colors.Secondary,
+                modifier = Modifier.size(gdp(18f))
+            )
+            Spacer(Modifier.width(8.dp))
+        }
         LiveText(
             group.title,
             modifier = Modifier.weight(1f),
             color = colors.text,
             size = gsp(14f),
-            weight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+            weight = if (selected || group.id == ChannelGroup.FAVORITES || group.id == ChannelGroup.RECENT) FontWeight.SemiBold else FontWeight.Normal,
             marquee = focused
         )
         if (visible != null) {
