@@ -566,8 +566,8 @@ internal fun SportsPlusHero(
     val look = eventLook(ev, league)
     val left = if (sides.size == 2) teamColor(sides.firstOrNull()?.team) else look.color
     val right = if (sides.size == 2) teamColor(sides.lastOrNull()?.team) else Color(0xFF101827)
-    Box(modifier.fillMaxWidth().height(252.dp)
-        .sportsFrame(focused, true, Color(0xFFFFCE54))
+    Box(modifier.fillMaxWidth().height(300.dp)
+        .sportsFrame(focused, true, Color(0xFFB9F54A))
         .onFocusChanged { focused = it.isFocused; GameFocus.changed(owner, ev, it.isFocused) }
         .combinedClickable(interactionSource = remember { MutableInteractionSource() },
             indication = null, onClick = onClick, onLongClick = onLongClick)) {
@@ -585,7 +585,7 @@ internal fun SportsPlusHero(
             })
         ev.artworkUrl?.takeIf { it.startsWith("https://") }?.let { artwork ->
             AsyncImage(model = artwork, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().alpha(0.65f))
+                modifier = Modifier.fillMaxSize().alpha(0.82f))
         }
         // Use existing provider crests as subtle background artwork; the arena remains the fallback.
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.SpaceBetween,
@@ -593,12 +593,12 @@ internal fun SportsPlusHero(
             sides.takeIf { it.size == 2 }?.forEach { side ->
                 side.team.logo?.takeIf { it.startsWith("https://") }?.let { logo ->
                     AsyncImage(model = logo, contentDescription = null, contentScale = ContentScale.Fit,
-                        modifier = Modifier.weight(1f).height(210.dp).alpha(0.13f))
+                        modifier = Modifier.weight(1f).height(260.dp).alpha(0.13f))
                 } ?: Spacer(Modifier.weight(1f))
             }
         }
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x55000000), Color(0xAA000000))))
-            .padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0xDD080F19))))
+            .padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 EventMark(ev, league, 28.dp)
                 Spacer(Modifier.width(8.dp))
@@ -615,14 +615,14 @@ internal fun SportsPlusHero(
                                 color = Color.White, size = 26.sp, weight = FontWeight.Black)
                         }
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            TeamLogo(side.team, 78.dp)
-                            LiveText(side.team.name, color = Color.White, size = 17.sp, weight = FontWeight.Bold, maxLines = 1)
+                            TeamLogo(side.team, 96.dp)
+                            LiveText(side.team.name, color = Color.White, size = 20.sp, weight = FontWeight.Bold, maxLines = 2)
                         }
                     }
                 }
             } else {
                 Column {
-                    look.label?.let { LiveText(it, color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Bold) }
+                    look.label?.let { LiveText(it, color = Color(0xFFB9F54A), size = 13.sp, weight = FontWeight.Bold) }
                     LiveText(look.headline, color = Color.White, size = 28.sp, weight = FontWeight.Black, maxLines = 2)
                 }
             }
@@ -630,7 +630,11 @@ internal fun SportsPlusHero(
                 LiveText(cornerStatus(ev, use24h, hideScores) + "  •  " +
                     if (sources > 0) "$sources matched sources" else "No matched source",
                     color = Color.White, size = 12.sp, modifier = Modifier.weight(1f))
-                LiveText(if (sources > 0) "VIEW SOURCES  ›" else "EVENT DETAILS  ›", color = Color(0xFFFFCE54), size = 13.sp, weight = FontWeight.Black)
+                Box(Modifier.clip(RoundedCornerShape(8.dp))
+                    .background(Color(0xFFB9F54A)).padding(horizontal = 16.dp, vertical = 10.dp)) {
+                    LiveText(if (sources > 0) "VIEW SOURCES  ›" else "EVENT DETAILS  ›",
+                        color = Color(0xFF101820), size = 14.sp, weight = FontWeight.Black)
+                }
             }
             if (ev.state == GameState.LIVE) GameProgress(progressOf(ev, now))
         }
