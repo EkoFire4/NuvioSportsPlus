@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.multiview
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import kotlinx.coroutines.delay
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -74,7 +76,7 @@ import com.nuvio.tv.ui.theme.NuvioTheme
  * (the theme's ring, a little larger) never looks like "has sound" (a tag) or "chosen" (accent edge).
  */
 
-private val PaneShape = RoundedCornerShape(12.dp)
+private val PaneShape = RoundedCornerShape(SportsPlusPalette.CardRadius)
 internal val MultiviewPanelShape = RoundedCornerShape(22.dp)
 private val LabelChip = Color(0xB80D0D0F)
 internal val MultiviewNeutralTag = Color.White.copy(alpha = 0.14f)
@@ -110,7 +112,7 @@ internal fun MultiviewChip(
     val color = if (enabled) NuvioTheme.colors.TextPrimary else NuvioTheme.colors.TextSecondary
     Row(
         modifier.onFocusChanged { focused = it.isFocused }
-            .sportsFrame(focused, playing = selected, accent = NuvioTheme.colors.Secondary, radius = 8.dp)
+            .sportsFrame(focused, playing = selected, accent = SportsPlusPalette.Lime, radius = SportsPlusPalette.ControlRadius)
             .semantics { if (!enabled) disabled() }
             .clickable { if (enabled) onClick() }
             .padding(horizontal = 11.dp, vertical = 5.dp),
@@ -130,7 +132,7 @@ internal fun multiviewShowTimes(show: EpgProgram, use24h: Boolean): String =
 @Composable
 internal fun MultiviewProgress(fraction: Float, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.10f))) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(2.dp).background(NuvioTheme.colors.Secondary))
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(2.dp).background(SportsPlusPalette.Lime))
     }
 }
 
