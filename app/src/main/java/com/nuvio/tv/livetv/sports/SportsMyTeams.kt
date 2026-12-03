@@ -163,7 +163,7 @@ internal fun MyTeamsRows(
                     it.startMs <= now + 7L * 24 * 60 * 60 * 1000
             }.sortedBy { it.startMs }.take(48)
             if (week.isNotEmpty()) add(SportsRow("sportsplus-week", "Your Next 7 Days", SportsRow.Kind.UPCOMING, events = week))
-            addAll(page.rows)
+            addAll(page.rows.distinctBy { it.key })
         }
     }
     val playingId = playingKey?.let { key ->
@@ -181,7 +181,7 @@ internal fun MyTeamsRows(
     // next big game again when the highlight goes back up to it), the table beside it its league.
     var previewId by remember { mutableStateOf<String?>(null) }
     var selectedTeamKey by remember { mutableStateOf<String?>(null) }
-    val selectedTeamRow = dashboardRows.firstOrNull { it.team?.key == selectedTeamKey }
+    val selectedTeamRow = selectedTeamKey?.let { key -> dashboardRows.firstOrNull { it.team?.key == key } }
     androidx.activity.compose.BackHandler(enabled = selectedTeamRow != null) { selectedTeamKey = null }
     val preview = remember(dashboardRows, previewId) {
         previewId?.let { id -> dashboardRows.firstNotNullOfOrNull { row -> row.events.firstOrNull { it.id == id } } }
