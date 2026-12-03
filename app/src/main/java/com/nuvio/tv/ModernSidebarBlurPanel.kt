@@ -64,6 +64,7 @@ import com.nuvio.tv.ui.theme.NuvioMotion
 import com.nuvio.tv.ui.theme.NuvioRadii
 import com.nuvio.tv.ui.theme.NuvioStrokes
 import com.nuvio.tv.ui.theme.NuvioTheme
+import com.nuvio.tv.ui.theme.SportsPlusPalette
 import com.nuvio.tv.ui.theme.accentBrush
 import com.nuvio.tv.ui.util.contentTextDirection
 import androidx.compose.ui.graphics.BlendMode
@@ -121,7 +122,7 @@ internal fun ModernSidebarBlurPanel(
     val borderBase = colors.Border
     val isAmoledBlack = bgElevated == Color.Black
     val panelBackgroundBrush = remember(blurEnabled, isAmoledBlack, bgElevated, bgCard) {
-        val baseColor = if (isAmoledBlack) Color.Black else Color(0xFF161618)
+        val baseColor = if (isAmoledBlack) Color.Black else SportsPlusPalette.Midnight
         val alpha = when {
             blurEnabled -> 0.65f
             isAmoledBlack -> 1f
@@ -294,12 +295,12 @@ private fun SidebarNavigationItem(
 ) {
     var isFocused by remember { mutableStateOf(false) }
     val colors = NuvioTheme.colors
-    val shape = RoundedCornerShape(NuvioRadii.tokens.full)
+    val shape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
     val palette = NuvioTheme.palette
-    val accentColor = palette.secondary
+    val accentColor = SportsPlusPalette.Lime
     val backgroundColorTarget = when {
         isFocused && selected -> accentColor.copy(alpha = 0.28f)
-        isFocused -> Color.White.copy(alpha = 0.12f)
+        isFocused -> SportsPlusPalette.Surface
         selected -> accentColor.copy(alpha = 0.15f)
         else -> Color.Transparent
     }
@@ -312,7 +313,7 @@ private fun SidebarNavigationItem(
 
     val contentColorTarget = when {
         selected -> accentColor
-        isFocused -> colors.TextPrimary
+        isFocused -> SportsPlusPalette.Text
         else -> colors.text.onOverlay
     }
     val animatedContentColor by animateColorAsState(
@@ -322,7 +323,7 @@ private fun SidebarNavigationItem(
     )
     val contentColor = if (selected && !isFocused) contentColorTarget else animatedContentColor
 
-    val iconBrush = if (selected) palette.accentBrush() else null
+    val iconBrush = if (selected) Brush.horizontalGradient(listOf(accentColor, accentColor)) else null
     val iconTintTarget = when {
         selected -> Color.White
         isFocused -> colors.TextPrimary
@@ -335,7 +336,7 @@ private fun SidebarNavigationItem(
     )
     val iconTint = if (selected && !isFocused) iconTintTarget else animatedIconTint
     val itemScale by animateFloatAsState(
-        targetValue = if (isFocused) 1.1f else 1f,
+        targetValue = if (isFocused) 1.04f else 1f,
         animationSpec = tween(durationMillis = NuvioMotion.tokens.durations.fast, easing = NuvioMotion.tokens.easings.standard),
         label = "sidebarItemScale"
     )
