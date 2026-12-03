@@ -219,7 +219,18 @@ internal fun LeagueNetworksPage(
     var chooseFrom by remember { mutableStateOf<List<LeagueNetwork>?>(null) }
     var pickFor by remember { mutableStateOf<LeagueNetwork?>(null) }
 
-    menuFor?.let { t -> NetworkMenu(t, viewModel, onWatchFull = onWatchFull, onDismiss = { menuFor = null }) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val favouritePrefs = remember(context) { context.getSharedPreferences("sportsplus_network_favourites", android.content.Context.MODE_PRIVATE) }
+    var favourites by remember(favouritePrefs) { mutableStateOf(favouritePrefs.getStringSet("ids", emptySet())?.toSet().orEmpty()) }
+    menuFor?.let { t ->
+        NetworkMenu(t, viewModel, onWatchFull = onWatchFull, onDismiss = { menuFor = null },
+            favourite = t.network.id in favourites,
+            onToggleFavourite = {
+                favourites = if (t.network.id in favourites) favourites - t.network.id else favourites + t.network.id
+                favouritePrefs.edit().putStringSet("ids", favourites).apply()
+                menuFor = null
+            })
+    }
     chooseFrom?.let { list ->
         val first = remember { FocusRequester() }
         SportsDialog(onDismiss = { chooseFrom = null }, width = 460.dp) {
@@ -262,6 +273,32 @@ internal fun LeagueNetworksPage(
             m.fillMaxWidth().keepFocusWhileHeld(horizontal = false),
             verticalArrangement = Arrangement.spacedBy(SportsSpace.Card)
         ) {
+            val pinned = tiles.filter { it.network.id in favourites }
+            if (pinned.isNotEmpty()) {
+                item(key = "favourites-header") { SectionHeader("FAVOURITE NETWORKS", bottom = 0.dp) }
+                pinned.chunked(columns).forEach { row ->
+                    item(key = "fav|" + row.first().network.id) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(SportsSpace.Card)) {
+                            row.forEach { t ->
+                                val lead = t.lead
+                                val info = if (lead != null) tileLine(guide[lead.key], now, use24h) else ("Choose channel" to false)
+                                NetworkCard(t.network.name, t.network.mark, t.network.color, lead?.logo,
+                                    t.others.size, info.first, info.second, lead != null,
+                                    videoOn && playingTile === t, Modifier.weight(1f),
+                                    onClick = { playTile(t) },
+                                    onLongClick = {
+                                        if (lead != null) menuFor = t
+                                        else {
+                                            favourites = favourites - t.network.id
+                                            favouritePrefs.edit().putStringSet("ids", favourites).apply()
+                                        }
+                                    })
+                            }
+                            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
             val bySport = tiles.groupBy { it.network.sport }
                 .entries.sortedByDescending { entry -> entry.value.count { it.lead != null } }
                 .associate { it.key to it.value }
@@ -408,7 +445,9 @@ private fun NetworkMenu(
     tile: NetworkTile,
     viewModel: SportsViewModel,
     onWatchFull: (LiveChannel) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    favourite: Boolean,
+    onToggleFavourite: () -> Unit
 ) {
     val net = tile.network
     val lead = tile.lead ?: return
@@ -455,6 +494,7 @@ private fun NetworkMenu(
                 LiveText(listOf(lead.name, lead.group).filter { it.isNotBlank() }.joinToString(" · "), color = SportsLook.Dim, size = 12.sp, maxLines = 1)
                 Spacer(Modifier.height(8.dp))
                 SportsMenuRow("Watch full screen", Modifier.focusRequester(first)) { onDismiss(); onWatchFull(lead) }
+                SportsMenuRow(if (favourite) "Remove from favourites" else "Add to favourites") { onToggleFavourite() }
                 if (tile.others.isNotEmpty()) SportsMenuRow("Other copies…", detail = "${tile.others.size}") { mode = "copies" }
                 SportsMenuRow("Pick a different channel…") { mode = "pick" }
                 if (tile.picked) SportsMenuRow("Reset to automatic") {
