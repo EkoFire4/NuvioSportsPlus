@@ -138,6 +138,17 @@ object SportsLaunch {
     @Volatile private var openPicker = false
     @Volatile private var openEvent: String? = null
 
+    // Sidebar requests are consumed by the existing Sports screen, not a second player.
+    private var requestedSection by mutableStateOf<Pair<String, Long>?>(null)
+    internal fun openSection(section: String) {
+        require(section in setOf(CHIP_MINE, CHIP_ALL, CHIP_NETWORKS))
+        requestedSection = section to ((requestedSection?.second ?: 0L) + 1L)
+    }
+    internal fun pendingSection(): Pair<String, Long>? = requestedSection
+    internal fun consumeSection(request: Pair<String, Long>) {
+        if (requestedSection == request) requestedSection = null
+    }
+
     fun openPicker() { openPicker = true }
     @Volatile private var openArrange = false
     /** Open Follow Teams & Leagues straight on Arrange My Sports (from Sports settings). */
@@ -282,6 +293,21 @@ fun SportsScreen(
     // Set when Back took you back there: next time Sports opens, it opens on the hub.
     var leftForOrigin by rememberSaveable { mutableStateOf(false) }
     var picker by rememberSaveable { mutableStateOf(false) }
+    val sidebarSection = SportsLaunch.pendingSection()
+    LaunchedEffect(sidebarSection) {
+        sidebarSection?.let { request ->
+            chip = request.first
+            day = 0
+            allSportPick = null
+            leaguePick = null
+            openId = null
+            fromRoute = null
+            fromLabel = null
+            leftForOrigin = false
+            picker = false
+            SportsLaunch.consumeSection(request)
+        }
+    }
     // A game asked for (Calendar, a reminder, a launcher card) opens straight away, before the
     // first frame (the hub used to flash first and grab the highlight).
     remember {
