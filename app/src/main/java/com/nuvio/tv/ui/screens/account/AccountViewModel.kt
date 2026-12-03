@@ -69,6 +69,7 @@ class AccountViewModel @Inject constructor(
     private val syncRepository: SyncRepository,
     private val pluginSyncService: PluginSyncService,
     private val addonSyncService: AddonSyncService,
+    private val startupSyncService: com.nuvio.tv.core.sync.StartupSyncService,
     private val watchProgressSyncService: WatchProgressSyncService,
     private val librarySyncService: LibrarySyncService,
     private val watchedItemsSyncService: WatchedItemsSyncService,
@@ -103,6 +104,12 @@ class AccountViewModel @Inject constructor(
     init {
         observeAuthState()
         observeProfileNames()
+    }
+
+    fun requestCloudConfigurationSync() {
+        if (authManager.authState.value is AuthState.FullAccount) {
+            startupSyncService.requestSyncNow(includeProfileSettings = false)
+        }
     }
 
     private fun observeAuthState() {
