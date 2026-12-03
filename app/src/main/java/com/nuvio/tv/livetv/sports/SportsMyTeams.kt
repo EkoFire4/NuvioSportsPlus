@@ -382,6 +382,38 @@ internal fun MyTeamsRows(
                         }
                     }
                 }
+                if (selectedTeamRow != null) {
+                    val teamEvents = selectedTeamRow.events.distinctBy { it.id }
+                    val featured = teamEvents.filter { it.state == GameState.LIVE }.minByOrNull { it.startMs }
+                        ?: teamEvents.filter { it.state == GameState.PRE && it.startMs >= now }.minByOrNull { it.startMs }
+                    if (featured != null) {
+                        item(key = "team-featured-" + featured.id) {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                                LiveText(if (featured.state == GameState.LIVE) "LIVE NOW" else "NEXT MATCH",
+                                    color = Color(0xFFB9F54A), size = 16.sp, weight = FontWeight.Bold)
+                                HeroCard(ev = featured, index = 0, count = 1, follows = follows,
+                                    now = now, use24h = use24h, hideScores = settings.hideScores,
+                                    channel = channelOf(featured), playing = playing(featured),
+                                    reminded = follows.reminders.any { it.eventId == featured.id },
+                                    modifier = Modifier.fillMaxWidth(), onStep = {},
+                                    onClick = { onOpen(featured) }, onLongClick = { onQuickWatch(featured) })
+                            }
+                        }
+                    }
+                    val recent = teamEvents.filter { it.state == GameState.POST }.sortedByDescending { it.startMs }.take(5)
+                    if (recent.isNotEmpty() && !settings.hideScores) {
+                        item(key = "team-recent-results") {
+                            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LiveText("RECENT RESULTS", color = Color(0xFFB9F54A), size = 16.sp, weight = FontWeight.Bold)
+                                recent.forEach { ev ->
+                                    SportsAction(gameName(ev) + "  ·  " + whenLabel(ev, now, use24h, settings.hideScores),
+                                        modifier = Modifier.fillMaxWidth(), onClick = { onOpen(ev) })
+                                }
+                            }
+                        }
+                    }
+                }
                 items(if (selectedTeamRow != null) listOf(selectedTeamRow) else dashboardRows, key = { it.key }) { row ->
                     Column {
                         RowHeader(row, follows, row.team?.let { places[it.key] })
