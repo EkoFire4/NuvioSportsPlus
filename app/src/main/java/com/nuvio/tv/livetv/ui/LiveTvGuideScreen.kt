@@ -3005,6 +3005,18 @@ private fun GuideHeader(
                 playbackError?.let {
                     PlayerStatusMessage("Reconnecting…", it, modifier = Modifier.align(Alignment.Center), compact = true)
                 }
+                if (playingKey != null && playbackError == null && !playbackBuffering && catchupTitle == null) {
+                    LiveText(
+                        "PREVIEW",
+                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                            .clip(RoundedCornerShape(5.dp))
+                            .background(Color(0xFF101820).copy(alpha = 0.85f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                        color = Color(0xFFB9F54A),
+                        size = 10.sp,
+                        weight = FontWeight.Bold
+                    )
+                }
                 catchupTitle?.let {
                     LiveText(
                         "ARCHIVE · $it",
