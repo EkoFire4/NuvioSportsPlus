@@ -141,7 +141,7 @@ object SportsLaunch {
     // Sidebar requests are consumed by the existing Sports screen, not a second player.
     private var requestedSection by mutableStateOf<Pair<String, Long>?>(null)
     internal fun openSection(section: String) {
-        require(section in setOf(CHIP_MINE, CHIP_ALL, CHIP_LIVE, CHIP_NETWORKS))
+        require(section in setOf(CHIP_MINE, CHIP_ALL, CHIP_LIVE, CHIP_NETWORKS, CHIP_COMPETITIONS))
         requestedSection = section to ((requestedSection?.second ?: 0L) + 1L)
     }
     internal fun pendingSection(): Pair<String, Long>? = requestedSection
@@ -225,6 +225,7 @@ private const val CHIP_SPORT = "sp:"
 /** Tables: your leagues' tables (see SportsTables). */
 private const val CHIP_TABLES = "tables"
 private const val CHIP_NETWORKS = "networks"
+private const val CHIP_COMPETITIONS = "competitions"
 
 /** Width of the game list next to the video window. */
 private val LIST_WIDTH = 470.dp
@@ -877,7 +878,6 @@ private fun SportsHub(
 
     // ---- what this day holds
     // A league from the top bar: that league's whole week (yesterday to a week ahead), by date.
-    val pinnedChip = chip?.takeIf { it.startsWith(CHIP_LEAGUE) }
     val followedSports = remember(follows, settings) { SportsRows.followedSports(follows, SportsCatalog.sportsOrder(settings)) }
     val sportChip = chip?.takeIf { it.startsWith(CHIP_SPORT) }
     // Picking a filter puts the highlight on the page: All Events' first game (the first one on
@@ -899,7 +899,6 @@ private fun SportsHub(
     val composedDays = remember { HashSet<Int>() }
     val effectiveChip = when {
         // League buttons and Live were folded into My Teams' rows and All Events: saved ones go home.
-        pinnedChip != null -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         sportChip != null && followedSports.none { CHIP_SPORT + it.name == sportChip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
         // Old saved filters (a sport's name on its own, from before): My Teams.
         chip != null && Sport.entries.any { it.name == chip } -> if (follows.isEmpty) CHIP_ALL else CHIP_MINE
@@ -915,12 +914,13 @@ private fun SportsHub(
         if (topBarFocused) { openSidebar(); return@BackHandler }
         topBarScope.launch {
             // The page's button scrolled off the bar's end (a sport far along): bring it back first.
-            val key: Any = effectiveChip
-            val index = when (effectiveChip) {
+            val key: Any = if (effectiveChip.startsWith(CHIP_LEAGUE)) CHIP_COMPETITIONS else effectiveChip
+            val index = when (key) {
                 CHIP_MINE -> 0
                 CHIP_LIVE -> 1
                 CHIP_ALL -> 2
-                CHIP_TABLES -> 4
+                CHIP_TABLES -> 3
+                CHIP_COMPETITIONS -> 4
                 CHIP_NETWORKS -> 5
                 else -> followedSports.indexOfFirst { CHIP_SPORT + it.name == effectiveChip }.takeIf { it >= 0 && followedSports.size > 1 }?.plus(8)
             }
@@ -1105,7 +1105,7 @@ private fun SportsHub(
         // and went straight to the menu.
         DisposableEffect(Unit) { onDispose { onTopBarFocus(false) } }
         // The button of the page you're on (Back brings the highlight up to it).
-        fun on(c: String): Modifier = if (effectiveChip == c) Modifier.focusRequester(pageChip) else Modifier
+        fun on(c: String): Modifier = if (effectiveChip == c || (c == CHIP_COMPETITIONS && effectiveChip.startsWith(CHIP_LEAGUE))) Modifier.focusRequester(pageChip) else Modifier
         val gap = if (compactHeader) 5.dp else 7.dp
         // Pages (with their names) and your sports on the left; the round buttons on the right,
         // each showing its name only while it has the highlight.
@@ -1123,6 +1123,7 @@ private fun SportsHub(
                 // Your leagues' tables.
                 item(key = CHIP_TABLES) { FilterIcon("", "Tables", effectiveChip == CHIP_TABLES, on(CHIP_TABLES), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_TABLES) } }
                 // Each league's own channel (NFL Network, NBA TV…).
+                item(key = CHIP_COMPETITIONS) { FilterIcon("", "Competitions", effectiveChip == CHIP_COMPETITIONS || effectiveChip.startsWith(CHIP_LEAGUE), on(CHIP_COMPETITIONS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.EmojiEvents) { pickChip(CHIP_COMPETITIONS) } }
                 item(key = CHIP_NETWORKS) { FilterIcon("", "League Networks", effectiveChip == CHIP_NETWORKS, on(CHIP_NETWORKS), withLabel = true, labelPadding = labelPadding, vector = Icons.Outlined.SettingsInputAntenna) { pickChip(CHIP_NETWORKS) } }
                 // Sports you follow: My Teams for that sport only.
                 if (followedSports.size > 1) {
@@ -1212,6 +1213,25 @@ private fun SportsHub(
             onOpen = onOpen,
             onQuickWatch = onQuickWatch
         )
+        return
+    }
+
+    if (effectiveChip == CHIP_COMPETITIONS) {
+        val competitions = remember(settings, follows) {
+            viewModel.repo.activeLeagues(settings, follows).filterNot { it.guideOnly }.distinctBy { it.id }.sortedBy { it.name }
+        }
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            item { SportsHubHeader(now, use24h, filters) }
+            item { SectionHeader("COMPETITIONS", count = competitions.size, bottom = 0.dp) }
+            competitions.groupBy { it.sport }.forEach { (sport, leagues) ->
+                item(key = "competition_sport_" + sport.name) {
+                    SectionHeader(sport.label.uppercase(), count = leagues.size, bottom = 0.dp)
+                }
+                items(leagues, key = { "competition_" + it.id }) { league ->
+                    SportsAction(league.name, modifier = Modifier.fillMaxWidth(), onClick = { onChip(CHIP_LEAGUE + league.id) })
+                }
+            }
+        }
         return
     }
 
