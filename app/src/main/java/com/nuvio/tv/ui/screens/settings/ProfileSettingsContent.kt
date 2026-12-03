@@ -29,10 +29,10 @@ internal fun ProfileSettingsContent(
             title = stringResource(R.string.profile_title),
             subtitle = stringResource(R.string.profile_subtitle)
         )
-        SettingsGroupCard(modifier = Modifier.fillMaxWidth()) {
+        SettingsGroupCard(title = "Viewing profiles", modifier = Modifier.fillMaxWidth()) {
             SettingsActionRow(
                 title = stringResource(R.string.profile_manage_button),
-                subtitle = null,
+                subtitle = "Create, edit and organise your viewing profiles and their individual preferences.",
                 onClick = onManageProfiles,
                 modifier = if (initialFocusRequester != null) {
                     Modifier.focusRequester(initialFocusRequester)
