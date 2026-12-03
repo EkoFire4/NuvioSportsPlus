@@ -2,6 +2,8 @@
 
 package com.nuvio.tv.ui.screens.account
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import com.nuvio.tv.ui.theme.NuvioTheme
 
 import android.content.Intent
@@ -81,8 +83,8 @@ import kotlinx.coroutines.delay
 
 private val AuthTextPrimary = Color(0xFFF5F7F8)
 private val AuthTextSecondary = Color(0xFF969CA3)
-private val AuthPaneBackground = Color.White.copy(alpha = 0.022f)
-private val AuthPaneBorder = Color.White.copy(alpha = 0.07f)
+private val AuthPaneBackground = SportsPlusPalette.Surface
+private val AuthPaneBorder = SportsPlusPalette.Lime.copy(alpha = 0.18f)
 private val AuthSecondaryButtonBackground = Color.White.copy(alpha = 0.05f)
 private val AuthSecondaryButtonBorder = Color.White.copy(alpha = 0.09f)
 
@@ -174,7 +176,7 @@ fun AuthQrSignInScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(SportsPlusPalette.Midnight)
             .authGradientBackground()
     ) {
         Row(
@@ -391,7 +393,7 @@ private fun AuthQrLoginPane(
                     border = ButtonDefaults.border(
                         border = androidx.tv.material3.Border(
                             border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                            shape = RoundedCornerShape(16.dp)
+                            shape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
                         )
                     )
                 ) {
@@ -420,7 +422,7 @@ private fun AuthQrLoginPane(
                 border = ButtonDefaults.border(
                     border = androidx.tv.material3.Border(
                         border = androidx.compose.foundation.BorderStroke(1.dp, AuthSecondaryButtonBorder),
-                        shape = RoundedCornerShape(16.dp)
+                        shape = RoundedCornerShape(SportsPlusPalette.ControlRadius)
                     )
                 )
             ) {
@@ -484,7 +486,7 @@ private fun AuthEmailLoginForm(
                 disabledContainerColor = Color.White.copy(alpha = 0.12f),
                 disabledContentColor = AuthTextPrimary.copy(alpha = 0.58f)
             ),
-            shape = ButtonDefaults.shape(RoundedCornerShape(16.dp))
+            shape = ButtonDefaults.shape(RoundedCornerShape(SportsPlusPalette.ControlRadius))
         ) {
             Box(
                 modifier = Modifier
