@@ -1222,6 +1222,21 @@ private fun SportsHub(
         }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item { SportsHubHeader(now, use24h, filters) }
+            val favourites = competitions.filter { it.id in follows.leagues }
+            if (favourites.isNotEmpty()) {
+                item { SectionHeader("YOUR COMPETITIONS", count = favourites.size, bottom = 0.dp) }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(favourites, key = { it.id }) { league ->
+                            Column(Modifier.width(180.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LeagueMark(league, 64.dp)
+                                SportsAction(league.name, modifier = Modifier.fillMaxWidth(), onClick = { onChip(CHIP_LEAGUE + league.id) })
+                            }
+                        }
+                    }
+                }
+            }
             item { SectionHeader("COMPETITIONS", count = competitions.size, bottom = 0.dp) }
             competitions.groupBy { it.sport }.forEach { (sport, leagues) ->
                 item(key = "competition_sport_" + sport.name) {
@@ -1320,6 +1335,9 @@ private fun SportsHub(
                         LiveText(league.name, color = Color.White, size = 24.sp, weight = FontWeight.Bold)
                         LiveText("${sections.live.size} LIVE  /  ${sections.upcoming.size} UPCOMING", color = Color(0xFFB9F54A), size = 12.sp)
                     }
+                    val followed = leagueId in follows.leagues
+                    SportsAction(if (followed) "Following" else "Follow league", selected = followed,
+                        onClick = { viewModel.repo.toggleLeague(leagueId) })
                     SportsAction("All competitions", onClick = { onChip(CHIP_COMPETITIONS) })
                 }
             }
