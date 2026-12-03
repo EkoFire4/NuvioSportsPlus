@@ -1371,6 +1371,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                                     add(DrawerItem(route = "sports_section_mine", label = "My Sports", icon = Icons.Default.EmojiEvents))
                                     add(DrawerItem(route = "sports_section_live", label = "Live Events", icon = Icons.Default.LiveTv))
                                     add(DrawerItem(route = "sports_section_all", label = "All Events", icon = Icons.Default.DateRange))
+                                    add(DrawerItem(route = "sports_section_competitions", label = "Competitions", icon = Icons.Default.EmojiEvents))
                                     add(DrawerItem(route = "sports_section_networks", label = "Networks", icon = Icons.Default.LiveTv))
                                 }
                             }
@@ -2916,6 +2917,7 @@ private fun sportsDrawerDestination(route: String): String {
         "sports_section_mine" -> "mine"
         "sports_section_live" -> "live"
         "sports_section_all" -> "all"
+        "sports_section_competitions" -> "competitions"
         "sports_section_networks" -> "networks"
         else -> return route
     }
