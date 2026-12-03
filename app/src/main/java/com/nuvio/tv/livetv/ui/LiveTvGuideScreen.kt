@@ -3130,7 +3130,7 @@ private fun GuideRow(
                 Spacer(Modifier.width(6.dp))
             }
             if (settings.showChannelLogos) {
-                ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 12.dp).coerceAtLeast(18.dp))
+                ChannelLogo(channel.logo, backup = channel.logoBackup, size = (rowHeight - 8.dp).coerceAtLeast(18.dp))
                 Spacer(Modifier.width(8.dp))
             }
             if (settings.showChannelNames) {
@@ -3140,7 +3140,7 @@ private fun GuideRow(
                     modifier = Modifier.weight(1f),
                     color = cell.text,
                     size = gsp(14f),
-                    weight = if (isPlaying) FontWeight.Bold else FontWeight.Normal,
+                    weight = if (isPlaying || channelFocused) FontWeight.Bold else FontWeight.Medium,
                     // "Two-line channel names": a long name wraps onto a second line instead of
                     // being cut off (no scrolling then, both lines already show).
                     maxLines = if (twoLines) 2 else 1,
@@ -3157,8 +3157,8 @@ private fun GuideRow(
                 LiveText(
                     quality,
                     modifier = Modifier
-                        .border(1.dp, if (channelFocused) cell.text else NuvioTheme.colors.TextTertiary, RoundedCornerShape(3.dp))
-                        .padding(horizontal = 3.dp),
+                        .border(1.dp, if (channelFocused) cell.text else NuvioTheme.colors.TextTertiary, RoundedCornerShape(5.dp))
+                        .padding(horizontal = 4.dp, vertical = 1.dp),
                     color = if (channelFocused) cell.text else NuvioTheme.colors.TextSecondary,
                     size = gsp(9f),
                     weight = FontWeight.Bold
