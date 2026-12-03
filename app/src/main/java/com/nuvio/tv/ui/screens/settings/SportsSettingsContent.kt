@@ -124,8 +124,8 @@ fun SportsSettingsContent(
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
     ) {
         SettingsDetailHeader(
-            title = "Sports",
-            subtitle = "Scores and schedules, and which of your channels show each game"
+            title = "Sports experience",
+            subtitle = "Personalise your teams, competitions, live scores, alerts and match sources"
         )
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
@@ -143,7 +143,7 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "teams") {
-                SettingsGroupCard(title = "Your Teams") {
+                SettingsGroupCard(title = "My Sports · Teams & leagues") {
                     val names = (f.teams.map { it.name } + f.pins.mapNotNull { SportsCatalog.league(it)?.name } + f.words.map { "\"$it\"" })
                     SettingsActionRow(
                         title = "Teams and Leagues I Follow",
@@ -170,7 +170,7 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "watching") {
-                SettingsGroupCard(title = "Watching") {
+                SettingsGroupCard(title = "Live match experience") {
                     SettingsToggleRow(
                         "Hide Scores",
                         "For when you're watching on catch-up or later. Games show who's playing and when, but not the score",
@@ -226,7 +226,7 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "reminders") {
-                SettingsGroupCard(title = "Reminders") {
+                SettingsGroupCard(title = "Match alerts & reminders") {
                     SettingsToggleRow(
                         "Remind Me About My Teams",
                         "A message before your teams play, with a button to watch. Games you set a reminder on are always reminded",
@@ -255,7 +255,7 @@ fun SportsSettingsContent(
                 }
             }
             item(key = "channels") {
-                SettingsGroupCard(title = "Channels") {
+                SettingsGroupCard(title = "Intelligent channel matching") {
                     // The same Channel Order as Live TV settings (Backups, Quick Channels and game pages).
                     SettingsActionRow(
                         title = stringResource(R.string.iptv_backup_order_title),
