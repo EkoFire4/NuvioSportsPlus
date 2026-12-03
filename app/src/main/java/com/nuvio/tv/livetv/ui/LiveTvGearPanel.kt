@@ -1,5 +1,7 @@
 package com.nuvio.tv.livetv.ui
 
+import com.nuvio.tv.ui.theme.SportsPlusPalette
+
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.activity.compose.BackHandler
@@ -189,7 +191,7 @@ internal fun GearPanel(
             } else if (page != "") {
                 // ---- Audio, Subtitles, Sleep timer, Stream info: one page each, like the others
                 val title = when (page) {
-                    "audio" -> "Audio"; "subs" -> "Subtitles"; "sleep" -> "Sleep timer"
+                    "audio" -> "Audio tracks"; "subs" -> "Subtitles & captions"; "sleep" -> "Sleep timer"
                     "record" -> "Record"; "recordTime" -> "Record until"; else -> "Stream info"
                 }
                 val hint = when (page) {
@@ -212,12 +214,13 @@ internal fun GearPanel(
                     fun choice(label: String, on: Boolean, focusHere: Boolean, indent: Boolean = false, onClick: () -> Unit) {
                         GearRow(Modifier.fillMaxWidth().padding(start = if (indent) 14.dp else 0.dp).then(f(focusHere)), onClick = onClick) { focused ->
                             LiveText(label, size = 13.sp, weight = if (focused || on) FontWeight.Bold else FontWeight.Medium, color = gearText(focused), modifier = Modifier.weight(1f))
-                            if (on) LiveText("✓", size = 13.sp, color = gearText(focused, dim = true))
+                            if (on) LiveText(if (page == "audio" || page == "subs") "✓ ACTIVE" else "✓", size = 11.sp, weight = FontWeight.Bold, color = if (focused) gearText(true) else SportsPlusPalette.Lime)
                         }
                     }
                     when (page) {
                         "audio" -> {
                             if (audioOptions.isEmpty()) LiveText("No tracks available", size = 13.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(10.dp))
+                            LiveText("${audioOptions.size} available tracks", size = 11.sp, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                             val at = audioOptions.indexOfFirst { it.selected }.coerceAtLeast(0)
                             audioOptions.forEachIndexed { i, o -> choice(o.label, o.selected, i == at) { onPickAudio(o) } }
                             if (onAudioSync != null) {
