@@ -2155,6 +2155,8 @@ private fun GamePage(
             LiveText("‹  $backLabel", color = SportsLook.Dim, size = 12.sp, weight = FontWeight.Bold)
             Spacer(Modifier.width(10.dp))
             LiveText(listOfNotNull(league?.name, ev.subtitle?.takeIf { sides.size == 2 }).joinToString(" · "), color = SportsLook.Dim, size = 12.sp)
+            Spacer(Modifier.weight(1f))
+            LiveText("SPORTS+  MATCH CENTRE", color = Color(0xFFB9F54A), size = 12.sp, weight = FontWeight.Black)
         }
     }
     val scoreboard: @Composable () -> Unit = {
@@ -2330,6 +2332,19 @@ private fun GamePage(
         ) {
             var firstSet = false
             fun f(): Modifier = if (!firstSet) { firstSet = true; Modifier.focusRequester(firstAction) } else Modifier
+            val recommended = displayRows.firstOrNull()?.firstOrNull()
+            if (ev.state == GameState.LIVE && recommended != null) {
+                val m = f()
+                item(key = "sportsplus-watch-now") {
+                    SportsAction(
+                        if (startingKey == recommended.channel.key) "STARTING…" else "▶  WATCH NOW",
+                        modifier = m,
+                        selected = true,
+                        enabled = startingKey == null,
+                        onClick = { playAfterChecks(recommended.channel.key) { onChoose(recommended) } }
+                    )
+                }
+            }
             if (ev.state == GameState.POST) {
                 val m = f()
                 item { SportsAction("Watch live channel", modifier = m, onClick = onWatchLiveChannel) }
