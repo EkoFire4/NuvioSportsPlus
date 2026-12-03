@@ -2131,10 +2131,11 @@ private fun BackupChannelsDialog(
         sections.associate { sec -> (i to sec).also { i += sec.channels.size } }
     }
     val focusKey = startKey?.takeIf { k -> all.any { it.key == k } }
-        ?: all.firstOrNull { it.key != playingKey }?.key ?: all.first().key
+        ?: all.firstOrNull { it.key != playingKey }?.key ?: all.firstOrNull()?.key
     // A small flyout above the button (a centered panel if the button's spot isn't known yet).
     LiveDialog(onDismiss = onDismiss, width = 260.dp, anchor = anchor, minWidth = 240.dp, corner = 12.dp, pad = 10.dp) {
-        LiveText("Backups", size = 13.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+        LiveText("Alternative sources", size = 15.sp, weight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 4.dp))
+        LiveText("${all.size} sources · OK to switch", size = 10.sp, color = colors.TextSecondary, modifier = Modifier.padding(horizontal = 4.dp))
         if (gameTitle.isNotBlank() && gameChannels.isNotEmpty()) LiveText(
             androidx.compose.ui.res.stringResource(com.nuvio.tv.R.string.livetv_backups_also_showing, gameTitle),
             size = 10.sp, color = colors.TextSecondary, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp)
@@ -2167,7 +2168,7 @@ private fun BackupChannelsDialog(
                                 }
                                 if (playing) {
                                     Spacer(Modifier.width(6.dp))
-                                    LiveText("Watching", size = 9.sp, color = focusedTextColor(f))
+                                    LiveText("CURRENT", size = 9.sp, weight = FontWeight.Bold, color = focusedTextColor(f))
                                 }
                                 if (ch.key in sameKeys) {
                                     Spacer(Modifier.width(6.dp))
