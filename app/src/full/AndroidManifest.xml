@@ -54,16 +54,16 @@
              icons stay available: Settings > Appearance > App icon > "+ IPTV on the icon". -->
         <activity
             android:name="com.nuvio.tv.launcher.AppIconDefault"
-            android:enabled="false"
+            android:enabled="true"
             tools:replace="android:enabled" />
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconDefault"
-            android:banner="@mipmap/iptv_banner"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher"
+            android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -76,11 +76,11 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconArcticBlue"
-            android:banner="@mipmap/iptv_banner_arctic_blue"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher_arctic_blue"
+            android:icon="@mipmap/ic_launcher_arctic_blue"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -93,11 +93,11 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconEmerald"
-            android:banner="@mipmap/iptv_banner_emerald"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher_emerald"
+            android:icon="@mipmap/ic_launcher_emerald"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -110,11 +110,11 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconRoseGold"
-            android:banner="@mipmap/iptv_banner_rose_gold"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher_rose_gold"
+            android:icon="@mipmap/ic_launcher_rose_gold"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -127,11 +127,11 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconCopper"
-            android:banner="@mipmap/iptv_banner_copper"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher_copper"
+            android:icon="@mipmap/ic_launcher_copper"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
@@ -144,11 +144,11 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconGraphite"
-            android:banner="@mipmap/iptv_banner_graphite"
+            android:banner="@drawable/sportsplus_banner"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/iptv_ic_launcher_graphite"
+            android:icon="@mipmap/ic_launcher_graphite"
             android:label="@string/app_name"
             android:launchMode="singleTop"
             android:theme="@style/Theme.MyApplication.Launcher">
