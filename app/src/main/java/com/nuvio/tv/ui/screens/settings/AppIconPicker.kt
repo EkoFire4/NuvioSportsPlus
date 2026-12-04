@@ -205,10 +205,10 @@ private fun AppIconOptionCard(
                 Image(painter = painterResource(option.bannerResource),
                     contentDescription = null, modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Fit)
-                Image(painter = painterResource(R.drawable.sports_suffix),
+                Image(painter = painterResource(R.drawable.sports_gradient_suffix),
                     contentDescription = "+ Sports",
                     modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
-                        .padding(bottom = 4.dp).fillMaxWidth(0.33f).aspectRatio(104f / 24f),
+                        .padding(bottom = 4.dp).fillMaxWidth(0.33f).aspectRatio(155f / 40f),
                     contentScale = ContentScale.Fit)
             }
             Row(
