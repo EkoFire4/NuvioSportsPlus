@@ -1287,7 +1287,26 @@ private fun SportsHub(
     // ---- My Teams: rows (the next big game, Live & Upcoming, a row per team and league)
     if (rowsPage) {
         // Always there on My Teams (the view model builds the rows with the rest of the page).
-        val page = pageData?.rows ?: MyTeamsPage(emptyList(), emptyList())
+        val personalisedPage = pageData?.rows ?: MyTeamsPage(emptyList(), emptyList())
+        val page = remember(personalisedPage, events, rowsSport, now / 60_000L) {
+            if (rowsSport != null || personalisedPage.heroes.isNotEmpty() || personalisedPage.rows.any { it.events.isNotEmpty() }) {
+                personalisedPage
+            } else {
+                val discovery = events.filter { ev ->
+                    ev.state == GameState.LIVE ||
+                        (ev.state == GameState.PRE && ev.startMs >= now && ev.startMs <= now + 7L * 24 * 60 * 60 * 1000)
+                }.distinctBy { it.id }.sortedBy { it.startMs }
+                val live = discovery.filter { it.state == GameState.LIVE }.take(24)
+                val upcoming = discovery.filter { it.state == GameState.PRE }.take(48)
+                MyTeamsPage(
+                    (live + upcoming).take(8),
+                    personalisedPage.rows + listOfNotNull(
+                        live.takeIf { it.isNotEmpty() }?.let { SportsRow("discovery-live", "Discover Live Sports", SportsRow.Kind.UPCOMING, events = it) },
+                        upcoming.takeIf { it.isNotEmpty() }?.let { SportsRow("discovery-upcoming", "Discover Upcoming Fixtures", SportsRow.Kind.UPCOMING, events = it) }
+                    )
+                )
+            }
+        }
         Box(Modifier.fillMaxSize()) {
             MyTeamsRows(
                 page = page,
