@@ -198,15 +198,19 @@ private fun AppIconOptionCard(
         scale = CardDefaults.scale(focusedScale = 1f, pressedScale = 1f)
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
-            Image(
-                painter = painterResource(R.drawable.sportsplus_banner),
-                contentDescription = null,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Fit
-            )
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)
+                    .clip(RoundedCornerShape(8.dp))
+            ) {
+                Image(painter = painterResource(option.bannerResource),
+                    contentDescription = null, modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Fit)
+                Image(painter = painterResource(R.drawable.sports_suffix),
+                    contentDescription = "+ Sports",
+                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
+                        .padding(bottom = 4.dp).fillMaxWidth(0.33f).aspectRatio(104f / 24f),
+                    contentScale = ContentScale.Fit)
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
