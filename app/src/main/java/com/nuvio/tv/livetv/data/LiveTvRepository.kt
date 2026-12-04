@@ -259,6 +259,23 @@ class LiveTvRepository @Inject constructor(
             }
             else -> return false
         }
+        val saved = prefs.currentPlaylists().firstOrNull { it.id == id }
+        if (saved != null) {
+            // Preserve local viewing preferences and identity when the provider type is unchanged.
+            val updated = if (saved.isXtream == candidate.isXtream &&
+                saved.isStalker == candidate.isStalker && !saved.isAddon) {
+                saved.copy(name = candidate.name, url = candidate.url,
+                    xtreamServer = candidate.xtreamServer, xtreamUsername = candidate.xtreamUsername,
+                    xtreamPassword = candidate.xtreamPassword, stalkerConfig = candidate.stalkerConfig,
+                    enabled = true)
+            } else candidate
+            val changed = updated != saved
+            if (changed) updatePlaylist(updated)
+            if (!source.epgUrl.isNullOrBlank()) {
+                addGuideForNewPlaylist(id, name, source.epgUrl)
+            }
+            return changed
+        }
         var added = false
         prefs.updatePlaylists { list ->
             val duplicate = list.any { existing ->
