@@ -17,7 +17,7 @@ data class AppIconSettingsState(
     val pending: AppIconOption? = null,
     val changeFailed: Boolean = false,
     /** Live TV fork: show "+ IPTV" on the icon and banner (off: the original Nuvio icons). */
-    val iptvBranding: Boolean = true
+    val iptvBranding: Boolean = false
 )
 
 @Singleton
@@ -43,7 +43,7 @@ class AppIconManager @Inject constructor(
         AppIconOption.GRAPHITE to "com.nuvio.tv.livetv.branding.IptvIconGraphite"
     )
     private val brandingPrefs = context.getSharedPreferences("livetv_app_icon", Context.MODE_PRIVATE)
-    private fun iptvBranding() = brandingPrefs.getBoolean("iptv_branding", true)
+    private fun iptvBranding() = false
     private fun allClasses() = launcherClasses.values + iptvClasses.values
     private fun classFor(option: AppIconOption, iptv: Boolean) =
         (if (iptv) iptvClasses else launcherClasses).getValue(option)
@@ -59,7 +59,7 @@ class AppIconManager @Inject constructor(
     /** Live TV fork: "+ IPTV" on the icon on or off, keeping the chosen color. */
     fun setIptvBranding(enabled: Boolean): Boolean {
         val current = _state.value
-        if (current.pending != null || current.iptvBranding == enabled) return false
+        if (enabled || current.pending != null || current.iptvBranding == enabled) return false
         brandingPrefs.edit().putBoolean("iptv_branding", enabled).apply()
         val changed = activate(current.selected, enabled)
         _state.value = if (changed) current.copy(iptvBranding = enabled, changeFailed = false)
