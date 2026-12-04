@@ -1,6 +1,11 @@
 package com.nuvio.tv.ui.components
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,10 +27,11 @@ fun BrandWordmark(
     drawableOverride: Int? = null
 ) {
     Row(modifier = modifier.alpha(alpha), verticalAlignment = Alignment.CenterVertically) {
-        Image(painter = painterResource(R.drawable.app_logo_wordmark),
+        Image(painter = painterResource(R.drawable.sportsplus_launcher),
             contentDescription = contentDescription,
-            modifier = Modifier.weight(1f).fillMaxHeight(),
+            modifier = Modifier.size(32.dp),
             contentScale = ContentScale.Fit)
-        Text(text = " + Sports", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+        Spacer(Modifier.width(6.dp))
+        Text(text = "Nuvio + Sports", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
