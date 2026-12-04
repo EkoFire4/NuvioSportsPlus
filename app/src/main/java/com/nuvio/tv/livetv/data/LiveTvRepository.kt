@@ -226,10 +226,17 @@ class LiveTvRepository @Inject constructor(
         source: com.nuvio.tv.core.sync.RemoteIptvSource,
         ownerId: String
     ): Boolean {
-        if (!source.enabled) return false
         val uuid = java.util.UUID.fromString(source.id).toString()
         val owner = java.util.UUID.fromString(ownerId).toString()
         val id = java.util.UUID.nameUUIDFromBytes("sportsplus-cloud:$owner:$uuid".toByteArray(Charsets.UTF_8)).toString()
+        if (!source.enabled) {
+            // Only disable the account-owned cloud entry; never modify a manual duplicate.
+            if (prefs.currentPlaylists().any { it.id == id && it.enabled }) {
+                setPlaylistEnabled(id, false)
+                return true
+            }
+            return false
+        }
         fun validLink(value: String): Boolean {
             val uri = try { java.net.URI(value) } catch (_: Exception) { return false }
             return uri.scheme?.lowercase() in setOf("http", "https") && !uri.host.isNullOrBlank() && uri.fragment == null
