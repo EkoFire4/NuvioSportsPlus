@@ -214,7 +214,7 @@ private fun AppIconOptionCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Image(
-                    painter = painterResource(option.iconResource),
+                    painter = painterResource(R.drawable.sportsplus_launcher),
                     contentDescription = null,
                     modifier = Modifier
                         .size(34.dp)
