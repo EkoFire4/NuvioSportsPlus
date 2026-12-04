@@ -173,7 +173,7 @@
 
         <activity
             android:name=".launcher.AppIconArcticBlue"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_arctic_blue"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -190,7 +190,7 @@
 
         <activity
             android:name=".launcher.AppIconEmerald"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_emerald"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -207,7 +207,7 @@
 
         <activity
             android:name=".launcher.AppIconRoseGold"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_rose_gold"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -224,7 +224,7 @@
 
         <activity
             android:name=".launcher.AppIconCopper"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_copper"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -241,7 +241,7 @@
 
         <activity
             android:name=".launcher.AppIconGraphite"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_graphite"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"

@@ -76,7 +76,7 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconArcticBlue"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_arctic_blue"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -93,7 +93,7 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconEmerald"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_emerald"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -110,7 +110,7 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconRoseGold"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_rose_gold"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -127,7 +127,7 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconCopper"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_copper"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
@@ -144,7 +144,7 @@
 
         <activity
             android:name="com.nuvio.tv.livetv.branding.IptvIconGraphite"
-            android:banner="@drawable/sportsplus_banner"
+            android:banner="@drawable/sportsplus_banner_graphite"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|uiMode|keyboard|keyboardHidden|navigation|layoutDirection|fontScale|locale"
             android:enabled="false"
             android:exported="true"
