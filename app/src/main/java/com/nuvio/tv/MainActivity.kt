@@ -818,7 +818,7 @@ open class MainActivity : ComponentActivity(), com.nuvio.tv.remote.RemoteInputOw
                             null -> null
                         },
                         skipGradient = skipGradient,
-                        brandWordmarkRes = R.drawable.sportsplus_launcher
+                        brandWordmarkRes = R.drawable.app_logo_wordmark
                     )
                 }
                 CompositionLocalProvider(
