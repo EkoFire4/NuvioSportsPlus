@@ -85,7 +85,7 @@ class AppIconManager @Inject constructor(
             .getOrDefault(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
         return setting == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
             // The one entry the manifest enables by default.
-            (setting == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && className == iptvClasses.getValue(AppIconOption.ORIGINAL))
+            (setting == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && className == launcherClasses.getValue(AppIconOption.ORIGINAL))
     }
 
     fun select(option: AppIconOption): Boolean {
