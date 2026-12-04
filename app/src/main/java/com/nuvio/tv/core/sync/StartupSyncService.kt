@@ -54,6 +54,8 @@ internal data class SurfacePullFreshness(
 @Singleton
 class StartupSyncService @Inject constructor(
     private val authManager: AuthManager,
+    private val remoteIptvSyncService: RemoteIptvSyncService,
+    private val liveTvRepository: dagger.Lazy<com.nuvio.tv.livetv.data.LiveTvRepository>,
     private val pluginSyncService: PluginSyncService,
     private val addonSyncService: AddonSyncService,
     private val collectionSyncService: CollectionSyncService,
@@ -471,6 +473,7 @@ class StartupSyncService @Inject constructor(
     ): Result<Unit> {
         try {
             val profileId = profileManager.activeProfileId.value
+            pullCloudIptv(userId)
             val syncState = startupSyncPreferences.getState(profileId)
             val canUseWarmSync = !force &&
                 lastPulledKey == pullKey(userId) &&
@@ -524,6 +527,24 @@ class StartupSyncService @Inject constructor(
             Log.e(TAG, "Startup sync failed", e)
             return Result.failure(e)
         }
+    }
+
+    private suspend fun pullCloudIptv(userId: String) {
+        val sources = remoteIptvSyncService.pull().getOrElse {
+            Log.w(TAG, "Cloud IPTV pull unavailable")
+            return
+        }
+        var applied = 0
+        for (source in sources) {
+            if ((authManager.authState.value as? AuthState.FullAccount)?.userId != userId) {
+                throw CancellationException("Cloud IPTV account changed")
+            }
+            try {
+                if (liveTvRepository.get().importRemoteIptvSource(source, userId)) applied++
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { Log.w(TAG, "Cloud IPTV source could not be applied") }
+        }
+        Log.d(TAG, "Cloud IPTV sync: ${sources.size} received, $applied changed")
     }
 
     private suspend fun pullWarmRemoteData(
