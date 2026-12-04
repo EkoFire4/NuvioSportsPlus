@@ -103,23 +103,10 @@ fun StartupSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            androidx.compose.foundation.layout.Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(brandWordmarkRes ?: R.drawable.app_logo_wordmark),
-                    contentDescription = "Nuvio",
-                    modifier = Modifier.size(width = 240.dp, height = 76.dp),
-                    contentScale = ContentScale.Fit
-                )
-                androidx.compose.foundation.Image(
-                    painter = androidx.compose.ui.res.painterResource(R.drawable.sports_gradient_suffix),
-                    contentDescription = "+ Sports",
-                    modifier = Modifier.size(width = 155.dp, height = 48.dp),
-                    contentScale = ContentScale.Fit
-                )
-            }
+            BrandWordmark(
+                modifier = Modifier.size(width = 400.dp, height = 76.dp),
+                contentDescription = "Nuvio + Sports"
+            )
             // Clear room between the tagline and the loading circle (they never overlap: they're
             // stacked, and this gap keeps them visually apart too).
             Spacer(modifier = Modifier.height(56.dp))
