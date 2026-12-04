@@ -199,7 +199,7 @@ private fun AppIconOptionCard(
     ) {
         Column(modifier = Modifier.padding(8.dp)) {
             Image(
-                painter = painterResource(option.bannerResource),
+                painter = painterResource(R.drawable.sportsplus_banner),
                 contentDescription = null,
                 modifier = Modifier
                     .fillMaxWidth()
