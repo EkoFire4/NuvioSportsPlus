@@ -272,11 +272,28 @@ internal fun LeagueNetworksPage(
     val columns = if (videoOn) 2 else 3
     val playingTile = tiles.firstOrNull { t -> playingKey != null && (t.lead?.key == playingKey || t.others.any { it.key == playingKey }) }
 
+    // Prevent repeated remote-control presses from starting overlapping playback transitions.
+    var lastWatchRequest by remember { mutableStateOf<Long?>(null) }
+    fun requestNetworkWatch(channel: LiveChannel) {
+        val tick = android.os.SystemClock.elapsedRealtime()
+        if (lastWatchRequest?.let { tick - it < 1500L } == true) return
+        lastWatchRequest = tick
+        try {
+            onWatchFull(channel)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            lastWatchRequest = null
+            android.util.Log.e("LeagueNetworks", "Unable to start network playback", failure)
+            LiveTvNotice.show("Unable to open channel. Please try again.")
+        }
+    }
+
     fun playTile(t: NetworkTile) {
         val lead = t.lead
         when {
             lead == null -> pickFor = t.network
-            else -> onWatchFull(lead)
+            else -> requestNetworkWatch(lead)
         }
     }
 
