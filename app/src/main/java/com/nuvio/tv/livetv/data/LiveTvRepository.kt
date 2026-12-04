@@ -222,6 +222,29 @@ class LiveTvRepository @Inject constructor(
      * repeated imports. Existing local configurations are never replaced.
      * Caller must verify account ownership and obtain user approval before invoking.
      */
+    private suspend fun syncCloudGuide(playlistId: String, name: String, epgUrl: String): Boolean {
+        val guideId = UUID.nameUUIDFromBytes("sportsplus-cloud-guide:$playlistId".toByteArray(Charsets.UTF_8)).toString()
+        val existing = prefs.currentEpgSources().firstOrNull { it.id == guideId }
+        val url = PlaylistSource.tidyLink(epgUrl)
+        if (url.isBlank()) {
+            if (existing == null) return false
+            removeEpg(guideId)
+            prefs.updatePlaylists { list -> list.map { it.copy(guidesOff = it.guidesOff - guideId) } }
+            return true
+        }
+        if (existing != null && existing.url == url && existing.name == "$name guide" && existing.enabled) return false
+        if (existing == null) {
+            prefs.updateEpgSources { it + EpgSource(id = guideId, name = "$name guide", url = url) }
+        } else {
+            updateEpg(existing.copy(name = "$name guide", url = url, enabled = true))
+        }
+        prefs.updatePlaylists { list -> list.map {
+            it.copy(guidesOff = if (it.id == playlistId) it.guidesOff - guideId else it.guidesOff + guideId)
+        } }
+        scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(guideId)) }
+        return true
+    }
+
     suspend fun importRemoteIptvSource(
         source: com.nuvio.tv.core.sync.RemoteIptvSource,
         ownerId: String
@@ -271,10 +294,8 @@ class LiveTvRepository @Inject constructor(
             } else candidate
             val changed = updated != saved
             if (changed) updatePlaylist(updated)
-            if (!source.epgUrl.isNullOrBlank()) {
-                addGuideForNewPlaylist(id, name, source.epgUrl)
-            }
-            return changed
+            val guideChanged = syncCloudGuide(id, name, source.epgUrl.orEmpty())
+            return changed || guideChanged
         }
         var added = false
         prefs.updatePlaylists { list ->
@@ -293,8 +314,8 @@ class LiveTvRepository @Inject constructor(
             if (duplicate) list else { added = true; list + candidate }
         }
         if (added) {
-            val guideId = addGuideForNewPlaylist(id, name, source.epgUrl.orEmpty())
-            scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOfNotNull(id, guideId)) }
+            syncCloudGuide(id, name, source.epgUrl.orEmpty())
+            scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(id)) }
         }
         return added
     }
