@@ -217,6 +217,64 @@ class LiveTvRepository @Inject constructor(
 
     // ---------------------------------------------------------------- sources CRUD
 
+    /**
+     * Explicit, append-only cloud import. Stable IDs and provider identity checks prevent
+     * repeated imports. Existing local configurations are never replaced.
+     * Caller must verify account ownership and obtain user approval before invoking.
+     */
+    suspend fun importRemoteIptvSource(
+        source: com.nuvio.tv.core.sync.RemoteIptvSource,
+        ownerId: String
+    ): Boolean {
+        if (!source.enabled) return false
+        val uuid = java.util.UUID.fromString(source.id).toString()
+        val owner = java.util.UUID.fromString(ownerId).toString()
+        val id = java.util.UUID.nameUUIDFromBytes("sportsplus-cloud:$owner:$uuid".toByteArray(Charsets.UTF_8)).toString()
+        fun validLink(value: String): Boolean {
+            val uri = try { java.net.URI(value) } catch (_: Exception) { return false }
+            return uri.scheme?.lowercase() in setOf("http", "https") && !uri.host.isNullOrBlank() && uri.fragment == null
+        }
+        require(validLink(source.endpoint)) { "Invalid provider address" }
+        require(source.epgUrl.isNullOrBlank() || validLink(source.epgUrl)) { "Invalid guide address" }
+        val name = source.name.trim().take(80).ifBlank { "Cloud IPTV" }
+        val candidate = when (source.kind) {
+            "m3u" -> PlaylistSource(id, name, source.endpoint)
+            "xtream" -> {
+                require(!source.username.isNullOrBlank() && !source.password.isNullOrBlank())
+                PlaylistSource(id, name, "", xtreamServer = PlaylistSource.cleanXtreamServer(source.endpoint),
+                    xtreamUsername = source.username, xtreamPassword = source.password)
+            }
+            "stalker" -> {
+                val mac = source.mac.orEmpty()
+                require(Regex("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}").matches(mac))
+                PlaylistSource(id, name, "", sourceType = "stalker",
+                    stalkerConfig = com.nuvio.stalker.StalkerConfig(source.endpoint, mac))
+            }
+            else -> return false
+        }
+        var added = false
+        prefs.updatePlaylists { list ->
+            val duplicate = list.any { existing ->
+                existing.id == id || when (source.kind) {
+                    "m3u" -> !existing.isXtream && !existing.isStalker && !existing.isAddon &&
+                        PlaylistSource.tidyLink(existing.url) == PlaylistSource.tidyLink(candidate.url)
+                    "xtream" -> existing.isXtream && existing.xtreamBase() == candidate.xtreamBase() &&
+                        existing.xtreamUsername == candidate.xtreamUsername && existing.xtreamPassword == candidate.xtreamPassword
+                    "stalker" -> existing.isStalker && existing.stalkerConfig?.let {
+                        it.portalUrl.trimEnd('/') == source.endpoint.trimEnd('/') && it.mac.equals(source.mac, ignoreCase = true)
+                    } == true
+                    else -> false
+                }
+            }
+            if (duplicate) list else { added = true; list + candidate }
+        }
+        if (added) {
+            val guideId = addGuideForNewPlaylist(id, name, source.epgUrl.orEmpty())
+            scope.launch { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOfNotNull(id, guideId)) }
+        }
+        return added
+    }
+
     suspend fun addPlaylist(name: String, url: String, userAgent: String = "", epgUrl: String = "", importVod: Boolean = true): String {
         val id = UUID.randomUUID().toString()
         prefs.updatePlaylists {
