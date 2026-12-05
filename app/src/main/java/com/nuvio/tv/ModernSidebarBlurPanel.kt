@@ -190,8 +190,8 @@ internal fun ModernSidebarBlurPanel(
                 BrandWordmark(
                     contentDescription = stringResource(R.string.app_name),
                     modifier = Modifier
-                        .fillMaxWidth(0.72f)
-                        .height(36.dp),
+                        .fillMaxWidth(0.80f)
+                        .height(46.dp),
                     alpha = sidebarLabelAlpha
                 )
             }
