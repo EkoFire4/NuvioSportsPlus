@@ -268,7 +268,7 @@ private fun AuthQrBrandPanel(
     ) {
         BrandWordmark(
             contentDescription = stringResource(R.string.cd_nuvio),
-            modifier = Modifier.height(60.dp),
+            modifier = Modifier.height(84.dp),
             contentScale = ContentScale.Fit
         )
         Spacer(modifier = Modifier.height(32.dp))
