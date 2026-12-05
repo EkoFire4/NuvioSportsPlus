@@ -121,7 +121,7 @@ fun AboutSettingsContent(
                             Spacer(modifier = Modifier.height(NuvioTheme.spacing.xs))
 
                             Text(
-                                text = "NUVIOSPORTSPLUS",
+                                text = "NUVIO + SPORTS",
                                 style = MaterialTheme.typography.headlineMedium,
                                 color = SportsPlusPalette.Lime
                             )

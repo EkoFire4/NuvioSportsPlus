@@ -97,7 +97,7 @@ object AddFromPhoneServer {
                 return Texts(
                     languageTag = languageTag,
                     isRtl = configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL,
-                    title = "NuvioSportsPlus | IPTV setup",
+                    title = "Nuvio + Sports | IPTV setup",
                     brandName = resources.getString(R.string.iptv_phone_brand_name),
                     connectedTo = resources.getString(R.string.iptv_phone_connected_to, tvName),
                     heading = "Connect your IPTV",
@@ -490,7 +490,7 @@ details .field{margin-bottom:16px}
 [hidden]{display:none!important}
 </style></head><body><main>
 <div class="top">
-<div class="logo" style="font-size:25px;font-weight:800;color:#B9F54A">NuvioSportsPlus</div>
+<div class="logo" style="font-size:25px;font-weight:800;color:#FFFFFF">Nuvio + Sports</div>
 <div class="chip"><span class="dot"></span><span>${esc(texts.connectedTo)}</span></div>
 </div>
 <div><h1>${esc(texts.heading)}</h1><p class="sub">${esc(texts.instructions)}</p></div>
