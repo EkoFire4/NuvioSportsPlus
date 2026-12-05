@@ -2,7 +2,7 @@
 <resources>
 
     <style name="Theme.MyApplication.Launcher" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#101820</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/sportsplus_launcher</item>
         <item name="postSplashScreenTheme">@style/Theme.MyApplication</item>
     </style>
