@@ -1,7 +1,7 @@
 name: SportsPlus verification
 on:
   push:
-    branches: [sportsplus-development]
+    branches: [sportsplus-development, sportsplus/original-nuvio-branding]
   workflow_dispatch:
 permissions:
   contents: read
