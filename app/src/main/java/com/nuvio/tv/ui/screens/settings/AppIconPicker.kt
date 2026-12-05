@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -205,11 +206,17 @@ private fun AppIconOptionCard(
                 Image(painter = painterResource(option.bannerResource),
                     contentDescription = null, modifier = Modifier.matchParentSize(),
                     contentScale = ContentScale.Fit)
-                Image(painter = painterResource(R.drawable.sports_gradient_suffix),
-                    contentDescription = "+ Sports",
-                    modifier = Modifier.align(androidx.compose.ui.Alignment.BottomCenter)
-                        .padding(bottom = 4.dp).fillMaxWidth(0.33f).aspectRatio(155f / 40f),
-                    contentScale = ContentScale.Fit)
+                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.matchParentSize()) {
+                    // Same placement as the launcher banner: directly under the "nuvio" lettering,
+                    // 40% of the banner wide, starting 40.6% across and 60% down.
+                    Image(painter = painterResource(R.drawable.sports_gradient_suffix),
+                        contentDescription = "+ Sports",
+                        modifier = Modifier
+                            .offset(x = maxWidth * 0.4063f, y = maxHeight * 0.6f)
+                            .width(maxWidth * 0.4f)
+                            .aspectRatio(640f / 52f),
+                        contentScale = ContentScale.Fit)
+                }
             }
             Row(
                 modifier = Modifier

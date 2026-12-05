@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -44,7 +45,7 @@ fun StartupSplashScreen(
         } ?: NuvioPrimitives.blue500
     }
 
-    Box(modifier = modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier = modifier.fillMaxSize().background(Color(0xFF0D101E))) {
         if (!profileBackgroundUrl.isNullOrBlank()) {
             val imageData: Any = if (profileBackgroundUrl.startsWith("file:")) {
                 java.io.File(java.net.URI(profileBackgroundUrl))
@@ -103,26 +104,30 @@ fun StartupSplashScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            androidx.compose.foundation.layout.Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
+            // One lockup, built from the original wordmark's own proportions: the "+ SPORTS" line
+            // starts under the "n" of nuvio and ends under the "o", so it reads as part of the logo.
+            val enter = androidx.compose.animation.core.animateFloatAsState(
+                targetValue = 1f,
+                animationSpec = androidx.compose.animation.core.tween(durationMillis = 600),
+                label = "splashEnter"
+            )
+            Box(modifier = Modifier.graphicsLayer { alpha = enter.value }) {
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(brandWordmarkRes ?: R.drawable.app_logo_wordmark),
                     contentDescription = "Nuvio",
-                    modifier = Modifier.size(width = 240.dp, height = 76.dp),
+                    modifier = Modifier.size(width = 360.dp, height = 114.dp),
                     contentScale = ContentScale.Fit
                 )
                 androidx.compose.foundation.Image(
                     painter = androidx.compose.ui.res.painterResource(R.drawable.sports_gradient_suffix),
                     contentDescription = "+ Sports",
-                    modifier = Modifier.size(width = 155.dp, height = 48.dp),
+                    modifier = Modifier
+                        .padding(start = 126.dp, top = 92.dp)
+                        .size(width = 233.dp, height = 19.dp),
                     contentScale = ContentScale.Fit
                 )
             }
-            // Clear room between the tagline and the loading circle (they never overlap: they're
-            // stacked, and this gap keeps them visually apart too).
-            Spacer(modifier = Modifier.height(56.dp))
+            Spacer(modifier = Modifier.height(64.dp))
             LoadingIndicator(modifier = Modifier.size(NuvioTheme.spacing.xxxl))
         }
     }
