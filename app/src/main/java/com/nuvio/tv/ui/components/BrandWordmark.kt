@@ -22,10 +22,10 @@ fun BrandWordmark(
     drawableOverride: Int? = null
 ) {
     Row(modifier = modifier.alpha(alpha), verticalAlignment = Alignment.CenterVertically) {
-        Image(painter = painterResource(R.drawable.app_logo_wordmark),
+        Image(painter = painterResource(drawableOverride ?: R.drawable.app_logo_wordmark),
             contentDescription = contentDescription,
             modifier = Modifier.weight(1f).fillMaxHeight(),
-            contentScale = ContentScale.Fit)
+            contentScale = contentScale)
         Text(text = " + Sports", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
